@@ -1,0 +1,30 @@
+{
+  "id": "words-left",
+  "title": "In this town, everyone has a limited number of words #roblox #story",
+  "description": "In this town, a number above your head shows how many words you have left. I only had 12... #roblox #robloxstory #inthistown #shorts",
+  "tags": ["roblox", "roblox story", "in this town", "shorts", "animation"],
+  "voice": "am_michael",
+  "twist_line": 11,
+  "emphasis": ["number", "words", "zero", "never", "leo", "thousand", "twelve", "single", "lake", "help", "drowning", "gone", "eight", "pulled", "four", "best", "friend", "morning", "given", "town", "life", "him"],
+  "lines": [
+    { "text": "In this town, everyone has a number above their head.", "gap": 0.5 },
+    { "text": "It shows how many words you have left. For the rest of your life.", "gap": 0.35 },
+    { "text": "When it hits zero... you can never speak again.", "speed": 0.95, "gap": 0.45 },
+    { "text": "My best friend Leo had over ten thousand words.", "gap": 0.6 },
+    { "text": "I only had twelve.", "speed": 0.9, "gap": 0.25 },
+    { "text": "So I never said a single word. Not even to him.", "gap": 0.45 },
+    { "text": "Then one day, Leo fell into the lake.", "gap": 0.6 },
+    { "text": "HELP! LEO IS DROWNING!", "speed": 1.15, "gap": 0.35, "volume": 1.25, "hush_music": true },
+    { "text": "Four words. Gone. Eight left.", "speed": 0.95, "gap": 0.15 },
+    { "text": "They pulled him out. And I used four more.", "gap": 0.5 },
+    { "text": "You're my best friend.", "speed": 0.9, "gap": 0.35 },
+    { "text": "The next morning, my number said one thousand and four.", "gap": 0.7 },
+    { "text": "Leo had given me a thousand of his.", "speed": 0.95, "gap": 0.35 }
+  ],
+  "sfx": [
+    { "type": "splash", "line": 6, "offset": 1.3 },
+    { "type": "ticks", "line": 7, "count": 4 },
+    { "type": "ticks", "line": 10, "count": 4 },
+    { "type": "sparkle", "line": 11, "frac": 0.75 }
+  ]
+}
