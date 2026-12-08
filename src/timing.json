@@ -1,97 +1,93 @@
 {
  "lines": [
   {
-   "text": "In this town, it only rains on people who are sad.",
-   "start": 0.5,
-   "dur": 3.413
+   "text": "In this town, when the streetlights turn on, you have to be inside.",
+   "start": 0.1,
+   "dur": 3.861
   },
   {
-   "text": "A little cloud follows you around. Everyone can see how you feel.",
-   "start": 4.263,
-   "dur": 4.267
+   "text": "Because anyone still outside... just disappears.",
+   "start": 4.161,
+   "dur": 3.179
   },
   {
-   "text": "So when people get sad here... they hide inside.",
-   "start": 8.93,
-   "dur": 3.349
+   "text": "My best friend Max never believed it.",
+   "start": 7.54,
+   "dur": 2.283
   },
   {
-   "text": "My best friend Mia always had sunshine. Every single day.",
-   "start": 12.829,
-   "dur": 4.032
+   "text": "Tonight, his watch stopped at eight fifty-five.",
+   "start": 10.023,
+   "dur": 2.795
   },
   {
-   "text": "Until today. A tiny cloud appeared above her head.",
-   "start": 17.211,
+   "text": "We were still at the park when the sky turned orange.",
+   "start": 13.017,
+   "dur": 2.816
+  },
+  {
+   "text": "RUN, MAX!",
+   "start": 16.033,
+   "dur": 0.981
+  },
+  {
+   "text": "I made it to my door. He was right behind me.",
+   "start": 17.215,
+   "dur": 2.944
+  },
+  {
+   "text": "Then... click.",
+   "start": 20.659,
+   "dur": 1.216
+  },
+  {
+   "text": "I turned around. The street was empty.",
+   "start": 22.325,
+   "dur": 2.603
+  },
+  {
+   "text": "The next morning, I knocked on his door.",
+   "start": 25.127,
+   "dur": 2.347
+  },
+  {
+   "text": "His mom smiled at me and said...",
+   "start": 27.674,
+   "dur": 2.005
+  },
+  {
+   "text": "Who's Max?",
+   "start": 30.079,
+   "dur": 1.131
+  },
+  {
+   "text": "So tonight, I'm staying outside. When the streetlights turn on.",
+   "start": 31.41,
    "dur": 3.819
-  },
-  {
-   "text": "By lunch, she was soaking wet. And everyone stared.",
-   "start": 21.43,
-   "dur": 3.221
-  },
-  {
-   "text": "She ran to the park and sat down, all alone.",
-   "start": 25.051,
-   "dur": 3.115
-  },
-  {
-   "text": "I didn't know what to say.",
-   "start": 28.616,
-   "dur": 1.771
-  },
-  {
-   "text": "So I walked into her rain, and sat down next to her.",
-   "start": 30.787,
-   "dur": 3.285
-  },
-  {
-   "text": "Why are you getting wet? she asked.",
-   "start": 34.422,
-   "dur": 2.261
-  },
-  {
-   "text": "Because nobody should be sad alone.",
-   "start": 37.083,
-   "dur": 2.219
-  },
-  {
-   "text": "The next morning, two little clouds floated over the town.",
-   "start": 40.002,
-   "dur": 3.52
-  },
-  {
-   "text": "And for the first time ever, they made a rainbow.",
-   "start": 43.872,
-   "dur": 2.923
   }
  ],
- "total": 48.79,
+ "total": 37.23,
  "events": {
-  "sfx0": 0.8,
-  "sfx1": 19.502,
-  "sfx2": 21.43,
-  "sfx3": 25.051,
-  "sfx4": 41.41,
-  "sfx5": 45.187
+  "sfx0": 1.837,
+  "sfx1": 10.023,
+  "sfx2": 18.245,
+  "sfx3": 21.389,
+  "sfx4": 22.585,
+  "sfx5": 30.305
  },
  "emphasis": [
-  "rains",
-  "sad",
-  "feel",
-  "hide",
+  "streetlights",
   "inside",
-  "mia",
-  "sunshine",
-  "cloud",
-  "soaking",
-  "stared",
-  "alone",
-  "say",
-  "rain",
-  "wet",
-  "nobody",
-  "two",
-  "rainbow"
+  "disappears",
+  "max",
+  "never",
+  "stopped",
+  "orange",
+  "run",
+  "click",
+  "empty",
+  "who's",
+  "tonight",
+  "outside"
  ]
 }

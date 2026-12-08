@@ -16,7 +16,7 @@
 4. Times: video 1 at 17:00, video 2 at 17:20 Europe/Berlin on the day of the run. If a time has already passed,
    use the next free quarter hour.
 
-**Privacy: `private`** until the owner says to switch to public. (Change this line when they do.)
+**Privacy: `public`** (owner decided on 2026-12-09: upload everything publicly).
 
 ## Used stories (never reuse a rule; check genre/ending of the last two before picking)
 
@@ -24,4 +24,4 @@
 |---|---|---|---|---|---|---|---|
 | 2026-12-08 | words-left | a number above your head shows how many words you have left | In this town, everyone has a limited number of words | scheduled 2026-12-08 17:00, private (first test) | heartfelt | happy twist | – |
 | 2026-12-08 | sad-rain | it only rains on people who are sad (a little cloud follows you) | In this town, it only rains on people who are sad | re-rendered in improved HQ look (sad-rain-hq.mp4), published 2026-12-08 15:20 private, then DELETED by the owner | heartfelt | happy twist | – |
-| 2026-12-08 | streetlights-part1 | if you are outside when the streetlights turn on, you disappear | In this town, you must be inside before the streetlights turn on (Part 1) | extra video (HQ look, new animation), uploaded 2026-12-08 ~17:05, private | mystery | cliffhanger | Part 1 – Part 2 only on the owner's request (needs the HQ look; do NOT make it in a daily run) |
+| 2026-12-08 | streetlights-part1 | if you are outside when the streetlights turn on, you disappear | In this town, you must be inside before the streetlights turn on (Part 1) | extra video (HQ look, new animation), uploaded 2026-12-08 ~17:05, private | mystery | cliffhanger | Part 1 (part2_pending) – Part 2 must reuse ME/MAX/MOM looks and the night/lamp setup from examples/streetlights-part1.Story.tsx |

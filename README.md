@@ -1,11 +1,18 @@
 # In This Town – daily Roblox-style story shorts
 
-Kit for making vertical (1080×1920, ~40–48 s) "In this town…" story shorts in a Roblox-like 3D look
+Kit for making vertical (1080×1920, ~35–45 s) "In this town…" story shorts in a Roblox-like 3D look
 (Remotion + three.js), with Kokoro TTS narration, generated music/SFX and outlined captions.
-**Keep the established style exactly** (the owner approved it): bright green ground, blue sky, ball trees,
-colourful box houses with green roofs, R6-style blocky characters (jeans, sneakers, hoodies/printed shirts,
-chunky hair, simple faces that blink and talk), a new camera angle per narration line, white captions with
-black outline showing 2–3 words at a time with key words in CAPS.
+
+**Keep the approved style exactly – the "HQ" look of `examples/streetlights-part1.Story.tsx` (owner's choice,
+2026-12-09):** `TownHQ` (gable-roof houses with window frames, flower boxes and doors, fluffy trees, grass tufts,
+curbed street, distant clouds + sun), `HQLights` / `DuskLights` / `DarkNight` from `src/lib/hq.tsx`, soft shadows
+(`shadows="soft"`), the colour grade (`gradeStyle` on the canvas wrapper) and `Vignette2D`; R6-style characters with
+round heads, glossy hair, fabric texture, belt, sneakers and accessories (`acc`: cap, headphones, backpack, glasses);
+smooth animation (blend poses in with `interpolate` over ~0.25 s, `run`, `startle`, `talk`, `jump`), a punch-in zoom
+and light handheld drift on every shot, a new camera angle per narration line, white captions with black outline
+(2–3 words at a time, key words in CAPS). Night/dusk scenes use `StreetLamp` with `on` 0..1 (flicker on switch-on).
+Owner feedback: soft "feelings" topics (like the sad-rain cloud) did not work for him – prefer rules with real
+stakes, mystery, danger, strange powers or funny twists.
 
 ## 0. Set up the workspace (fresh session)
 
@@ -71,8 +78,9 @@ This writes `public/audio.wav` and `src/timing.json` and prints every line's sta
 
 ## 2. Write the scenes → `src/Story.tsx`
 
-`src/Story.tsx` holds the latest approved story ("sad rain"), `examples/words-left.Story.tsx` the first one – study them,
-then rewrite `src/Story.tsx` for the new story. Keep the overall structure:
+`src/Story.tsx` holds the latest approved story ("streetlights Part 1", also in `examples/streetlights-part1.Story.tsx` – the
+reference for the look, the lights, the camera punch-in and the animation blends). Study it, then rewrite `src/Story.tsx`
+for the new story. (`examples/words-left.Story.tsx` and `examples/sad-rain-hq.Story.tsx` are older examples.) Keep the overall structure:
 - `Scene` picks shot `k` from the time `t` with `shotStart(i)` (one shot per narration line), sets
   `Background` (sky colours), `Lights` (`<Lights />`, `<Lights dim />`, `<Lights warm />`, `<NightLights />`),
   a world, a `CameraRig` and the actors.
@@ -81,12 +89,14 @@ then rewrite `src/Story.tsx` for the new story. Keep the overall structure:
 - Everything must be driven by `t` (= frame / fps). Never use `useFrame`.
 
 Library (`src/lib/three-parts.tsx`):
-- Worlds: `Town` (road along x at z=0, houses at z≈-14, characters usually stand at z≈5–8), `Lake` (water for x>4,
+- Worlds (use the HQ ones from `src/lib/hq.tsx`: `TownHQ` with `sky={false}` at dusk/night, `HouseHQ`, `TreeHQ`, `GrassTufts`,
+  `ContactShadow`; lights `HQLights` (day, `warm`, `dim`), `DuskLights k`, `DarkNight`): `Town` (road along x at z=0, houses at z≈-14, characters usually stand at z≈5–8), `Lake` (water for x>4,
   dock at x≈6.5 z≈-0.5; a character "in water" sits at y≈-4.15), `Room` (indoor, open to +z) + `Desk`, `Bed`,
   plus `Bench`, `StreetLamp`, `Car`, `Fence`, `Tree`, `House`, `Rain`, `Splash`.
 - `Character` props: `look` (skin, shirt, shirtStyle plain|stripe|plaid|star|hoodie, accent, jeans [dark, light],
   hair, hairStyle messy|short|long|bald, seed), `pos`, `rotY` (0 = facing camera at +z), `t`, `walk`, `wave`,
-  `armsUp`, `flail`, `armsForward`, `jump`, `talk` (mouth flaps + gestures), `mood` happy|sad|neutral|shout|shock,
+  `run`, `armsUp`, `flail`, `armsForward` (these three and `wave` take a number 0..1 to blend smoothly), `startle` (0..1 hop),
+  `jump` (with squash & stretch), `sit`, `talk` (mouth flaps, nods, gestures), `mood` happy|sad|neutral|shout|shock,
   `headYaw`, `headTilt`, `pitch`, `tilt`, `counter` + `counterColor` + `counterScale` (a pill above the head –
   use it for any on-head number/label the rule needs), `bubble` (speech bubble).
 - Give characters distinct looks per story (new shirt colours/styles, hair).

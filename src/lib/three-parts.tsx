@@ -43,7 +43,7 @@ const denim = (dark: string, light: string, seed: number) =>
   });
 
 type ShirtStyle = "plain" | "stripe" | "plaid" | "star" | "hoodie";
-const shirtTex = (color: string, style: ShirtStyle, accent: string) =>
+const shirtTex = (color: string, style: ShirtStyle, accent: string, skin = "#f5cfa0") =>
   canvasTex(256, 256, (g) => {
     g.fillStyle = color;
     g.fillRect(0, 0, 256, 256);
@@ -77,6 +77,25 @@ const shirtTex = (color: string, style: ShirtStyle, accent: string) =>
       star(90, 150, 34);
       star(150, 120, 18);
       star(175, 175, 12);
+    }
+    if (style === "plaid") {
+      // open overshirt over a white tee
+      g.fillStyle = "#f2f2f2";
+      g.fillRect(92, 0, 72, 256);
+      g.fillStyle = "rgba(0,0,0,0.25)";
+      g.fillRect(88, 0, 4, 256);
+      g.fillRect(164, 0, 4, 256);
+    }
+    if (style === "plain" || style === "stripe" || style === "star" || style === "plaid") {
+      g.fillStyle = skin;
+      g.beginPath();
+      g.ellipse(128, 0, style === "plaid" ? 26 : 34, 22, 0, 0, Math.PI);
+      g.fill();
+      g.strokeStyle = "rgba(0,0,0,0.25)";
+      g.lineWidth = 5;
+      g.beginPath();
+      g.ellipse(128, 0, style === "plaid" ? 28 : 36, 24, 0, 0, Math.PI);
+      g.stroke();
     }
     if (style === "hoodie") {
       g.fillStyle = "rgba(0,0,0,0.18)";
@@ -218,12 +237,45 @@ const Label: React.FC<{ text: string; kind: "counter" | "bubble"; color?: string
 };
 
 /* ---------- character ---------- */
+let fabricBump: THREE.Texture | null = null;
+const getFabric = () => {
+  if (fabricBump) return fabricBump;
+  fabricBump = canvasTex(128, 128, (g) => {
+    g.fillStyle = "#808080";
+    g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 3000; i++) {
+      const v = 100 + Math.floor(rnd(i) * 60);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect(rnd(i * 3) * 128, rnd(i * 5) * 128, 1, 2);
+    }
+  });
+  fabricBump.colorSpace = THREE.NoColorSpace;
+  return fabricBump;
+};
+// Roblox-like head: a cylinder with rounded top/bottom edges
+const headGeo = (() => {
+  const pts: THREE.Vector2[] = [];
+  const R = 0.64, H = 0.6, c = 0.26;
+  pts.push(new THREE.Vector2(0, -H));
+  for (let i = 0; i <= 8; i++) {
+    const a = -Math.PI / 2 + (i / 8) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(R - c + Math.cos(a) * c, -H + c + Math.sin(a) * c));
+  }
+  for (let i = 0; i <= 8; i++) {
+    const a = (i / 8) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(R - c + Math.cos(a) * c, H - c + Math.sin(a) * c));
+  }
+  pts.push(new THREE.Vector2(0, H));
+  return new THREE.LatheGeometry(pts, 40);
+})();
+const faceGeo = new THREE.CylinderGeometry(0.646, 0.646, 1.0, 24, 1, true, -0.8, 1.6);
 const rounded = (w: number, h: number, d: number, r: number) => new RoundedBoxGeometry(w, h, d, 3, r);
 const GEO = {
   limb: rounded(1, 2, 1, 0.08),
   torso: rounded(2, 2, 1, 0.08),
   head: rounded(1.25, 1.2, 1.2, 0.32),
-  tuft: rounded(1, 1, 1, 0.14),
+  tuft: rounded(1, 1, 1, 0.3),
+  belt: rounded(2.04, 0.2, 1.04, 0.05),
   shoe: rounded(1.06, 0.42, 1.22, 0.12),
   sole: rounded(1.08, 0.14, 1.26, 0.05),
   hood: rounded(1.6, 0.55, 0.6, 0.22),
@@ -239,6 +291,9 @@ export type Look = {
   hairStyle: "messy" | "short" | "long" | "bald";
   seed: number;
   shoe?: string;
+  /** accessories */
+  acc?: ("cap" | "headphones" | "backpack" | "glasses")[];
+  accColor?: string;
 };
 
 const Hair: React.FC<{ color: string; style: Look["hairStyle"]; seed: number }> = ({ color, style, seed }) => {
@@ -246,7 +301,7 @@ const Hair: React.FC<{ color: string; style: Look["hairStyle"]; seed: number }> 
     const c = new THREE.Color(color);
     const hi = c.clone().multiplyScalar(1.15);
     const lo = c.clone().multiplyScalar(0.88);
-    return [c, hi, lo].map((col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 }));
+    return [c, hi, lo].map((col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.38, metalness: 0.05 }));
   }, [color]);
   if (style === "bald") return null;
   // [x, y, z, sx, sy, sz, rx, rz]
@@ -291,10 +346,15 @@ export type CharProps = {
   rotY?: number;
   t: number;
   walk?: boolean;
-  wave?: boolean;
-  armsUp?: boolean;
-  flail?: boolean;
-  armsForward?: boolean;
+  /** running: faster, bigger strides with a forward lean */
+  run?: boolean;
+  /** pose blends: true/false or a number 0..1 to ease in/out (use interpolate over ~0.25 s) */
+  wave?: boolean | number;
+  armsUp?: boolean | number;
+  flail?: boolean | number;
+  armsForward?: boolean | number;
+  /** small hop of surprise/shock, 0..1 progress of the hop (one-shot), e.g. interpolate(t,[t0,t0+0.4],[0,1]) */
+  startle?: number;
   jump?: boolean;
   talk?: boolean;
   mood?: Mood;
@@ -312,19 +372,23 @@ export type CharProps = {
 };
 
 export const Character: React.FC<CharProps> = ({
-  look, pos, rotY = 0, t, walk, wave, armsUp, flail, armsForward, jump, talk, mood = "happy", counter, counterColor = "#ffd54a",
+  look, pos, rotY = 0, t, walk, run, wave, armsUp, flail, armsForward, startle = 0, jump, talk, mood = "happy", counter, counterColor = "#ffd54a",
   counterScale = 1, bubble, tilt = 0, pitch = 0, headTilt = 0, headYaw = 0, phase = 0, sit,
 }) => {
   const mats = useMemo(() => {
     const skin = new THREE.MeshStandardMaterial({ color: look.skin, roughness: 0.6 });
-    const shirt = new THREE.MeshStandardMaterial({ map: shirtTex(look.shirt, look.shirtStyle, look.accent), roughness: 0.85 });
-    const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(look.shirt).multiplyScalar(0.88), roughness: 0.85 });
-    const sleeve = new THREE.MeshStandardMaterial({ color: look.shirt, roughness: 0.85 });
+    const bump = getFabric();
+    const shirt = new THREE.MeshStandardMaterial({ map: shirtTex(look.shirt, look.shirtStyle, look.accent, look.skin), roughness: 0.85, bumpMap: bump, bumpScale: 1.2 });
+    const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(look.shirt).multiplyScalar(0.88), roughness: 0.85, bumpMap: bump, bumpScale: 1.2 });
+    const sleeve = new THREE.MeshStandardMaterial({ color: look.shirt, roughness: 0.85, bumpMap: bump, bumpScale: 1.2 });
     const cuff = new THREE.MeshStandardMaterial({ color: new THREE.Color(look.shirt).multiplyScalar(0.75), roughness: 0.85 });
-    const jeans = new THREE.MeshStandardMaterial({ map: denim(look.jeans[0], look.jeans[1], look.seed), roughness: 0.9 });
+    const jeans = new THREE.MeshStandardMaterial({ map: denim(look.jeans[0], look.jeans[1], look.seed), roughness: 0.9, bumpMap: bump, bumpScale: 1.5 });
+    const belt = new THREE.MeshStandardMaterial({ color: "#2a211c", roughness: 0.6 });
+    const acc = new THREE.MeshStandardMaterial({ color: look.accColor ?? "#e74c3c", roughness: 0.45 });
+    const dark = new THREE.MeshStandardMaterial({ color: "#1d1d22", roughness: 0.4 });
     const shoe = new THREE.MeshStandardMaterial({ color: look.shoe ?? "#f4f4f4", roughness: 0.5 });
     const sole = new THREE.MeshStandardMaterial({ color: "#3a3a3a", roughness: 0.8 });
-    return { skin, shirt, side, sleeve, cuff, jeans, shoe, sole };
+    return { skin, shirt, side, sleeve, cuff, jeans, shoe, sole, belt, acc, dark };
   }, [look]);
 
   const tt = t + phase;
@@ -333,48 +397,61 @@ export const Character: React.FC<CharProps> = ({
   const open = !!talk && Math.sin(tt * 22) > -0.1;
   const face = faceTex(mood, blink, open);
 
-  const cyc = tt * 8.5;
-  const swing = walk ? Math.sin(cyc) * 0.75 : 0;
-  const bob = walk ? Math.abs(Math.cos(cyc)) * 0.16 : 0;
-  const hop = jump ? Math.abs(Math.sin(tt * 7)) * 1.4 : 0;
+  const amt = (v: boolean | number | undefined) => (typeof v === "number" ? Math.max(0, Math.min(1, v)) : v ? 1 : 0);
+  const mixA = (a: number, b: number, k: number) => a + (b - a) * k;
+  const smooth = (k: number) => k * k * (3 - 2 * k);
+  const moving = walk || run;
+  const cyc = tt * (run ? 12.5 : 8.5);
+  const stride = run ? 1.05 : 0.75;
+  const swing = moving ? Math.sin(cyc) * stride : 0;
+  const bob = moving ? Math.abs(Math.cos(cyc)) * (run ? 0.3 : 0.16) : 0;
+  // jump with anticipation, squash on landing and stretch in the air
+  const jp = jump ? (tt * 1.6) % 1 : 0;
+  const air = jump ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (jp - 0.15) / 0.7)) * Math.PI)) : 0;
+  const crouch = jump ? (jp < 0.15 ? Math.sin((jp / 0.15) * Math.PI) : jp > 0.85 ? Math.sin(((jp - 0.85) / 0.15) * Math.PI) : 0) : 0;
+  const st = Math.max(0, Math.min(1, startle));
+  const startleHop = st > 0 && st < 1 ? Math.sin(st * Math.PI) * 0.6 : 0;
+  const hop = air * 1.6 + startleHop;
+  const squashY = 1 - crouch * 0.12 + air * 0.06;
+  const squashXZ = 1 + crouch * 0.08 - air * 0.03;
   const breathe = Math.sin(tt * 2.1) * 0.025;
-  const sway = walk ? Math.sin(cyc) * 0.08 : Math.sin(tt * 1.3) * 0.025;
+  const talkBounce = talk ? Math.abs(Math.sin(tt * 11)) * 0.03 : 0;
+  const sway = moving ? Math.sin(cyc) * (run ? 0.14 : 0.08) : Math.sin(tt * 1.3) * 0.025;
+  const lean = run ? 0.22 : walk ? 0.06 : 0;
   const idleArm = Math.sin(tt * 1.7) * 0.05;
 
-  let rArm = walk ? swing * 0.85 : idleArm;
-  let lArm = walk ? -swing * 0.85 : -idleArm;
+  let rArm = moving ? swing * 0.9 : idleArm;
+  let lArm = moving ? -swing * 0.9 : -idleArm;
   let rArmZ = 0.03;
   let lArmZ = -0.03;
-  if (wave) {
-    rArm = -2.6;
-    rArmZ = 0.35 + Math.sin(tt * 11) * 0.35;
-  }
-  if (armsUp || jump) {
-    rArm = -2.9 + Math.sin(tt * 12) * 0.2;
-    lArm = -2.9 - Math.sin(tt * 12) * 0.2;
-    rArmZ = 0.2;
-    lArmZ = -0.2;
-  }
-  if (flail) {
-    rArm = -2.2 + Math.sin(tt * 19) * 0.9;
-    lArm = -2.2 - Math.sin(tt * 19) * 0.9;
-    rArmZ = 0.5;
-    lArmZ = -0.5;
-  }
-  if (armsForward) {
-    rArm = -1.45 + Math.sin(tt * 6) * 0.08;
-    lArm = -1.45 - Math.sin(tt * 6) * 0.08;
-  }
-  if (talk && !wave && !armsUp && !flail && !walk) {
+  if (talk && !moving) {
     rArm = -0.35 + Math.sin(tt * 5) * 0.25;
     rArmZ = 0.12;
   }
-  const legL = sit ? -1.5 : walk ? swing : jump ? -0.25 : 0;
-  const legR = sit ? -1.5 : walk ? -swing : jump ? -0.25 : 0;
+  const kf = smooth(amt(armsForward));
+  rArm = mixA(rArm, -1.45 + Math.sin(tt * 6) * 0.08, kf);
+  lArm = mixA(lArm, -1.45 - Math.sin(tt * 6) * 0.08, kf);
+  const kw = smooth(amt(wave));
+  rArm = mixA(rArm, -2.6, kw);
+  rArmZ = mixA(rArmZ, 0.35 + Math.sin(tt * 11) * 0.35, kw);
+  const ku = smooth(Math.max(amt(armsUp), jump ? 1 : 0, st > 0 && st < 1 ? Math.sin(st * Math.PI) : 0));
+  rArm = mixA(rArm, -2.9 + Math.sin(tt * 12) * 0.2, ku);
+  lArm = mixA(lArm, -2.9 - Math.sin(tt * 12) * 0.2, ku);
+  rArmZ = mixA(rArmZ, 0.2, ku);
+  lArmZ = mixA(lArmZ, -0.2, ku);
+  const kl = smooth(amt(flail));
+  rArm = mixA(rArm, -2.2 + Math.sin(tt * 19) * 0.9, kl);
+  lArm = mixA(lArm, -2.2 - Math.sin(tt * 19) * 0.9, kl);
+  rArmZ = mixA(rArmZ, 0.5, kl);
+  lArmZ = mixA(lArmZ, -0.5, kl);
+  const legL = sit ? -1.5 : moving ? swing : jump ? -0.25 * air : 0;
+  const legR = sit ? -1.5 : moving ? -swing : jump ? -0.25 * air : 0;
+  // head: idle look-around, nods while talking, counter-bob while walking/running
   const headIdle = Math.sin(tt * 0.9) * 0.08 + (talk ? Math.sin(tt * 4.3) * 0.06 : 0);
+  const headNod = (talk ? Math.sin(tt * 4.3) * 0.04 : 0) - (moving ? lean * 0.6 : 0) + (moving ? Math.cos(cyc * 2) * 0.03 : 0);
 
   return (
-    <group position={[pos[0], pos[1] + bob + hop, pos[2]]} rotation={[pitch, rotY, tilt]}>
+    <group position={[pos[0], pos[1] + bob + hop, pos[2]]} rotation={[pitch, rotY, tilt]} scale={[squashXZ, squashY, squashXZ]}>
       {/* legs with sneakers */}
       {[
         [-0.5, legL],
@@ -384,10 +461,15 @@ export const Character: React.FC<CharProps> = ({
           <mesh geometry={GEO.limb} material={mats.jeans} position={[0, -0.95, 0]} scale={[1, 0.95, 1]} castShadow />
           <mesh geometry={GEO.shoe} material={mats.shoe} position={[0, -1.8, 0.08]} castShadow />
           <mesh geometry={GEO.sole} material={mats.sole} position={[0, -1.95, 0.08]} />
+          {[-0.54, 0.54].map((sx) => (
+            <mesh key={sx} material={mats.acc} position={[sx, -1.76, 0.12]}>
+              <boxGeometry args={[0.03, 0.12, 0.7]} />
+            </mesh>
+          ))}
         </group>
       ))}
       {/* upper body sways */}
-      <group position={[0, 2, 0]} rotation={[walk ? 0.06 : 0, sway, Math.sin(tt * 1.3) * 0.015]}>
+      <group position={[0, 2 + talkBounce, 0]} rotation={[lean, sway, Math.sin(tt * 1.3) * 0.015]}>
         <mesh geometry={GEO.torso} position={[0, 1 + breathe, 0]} castShadow>
           <primitive object={mats.side} attach="material-0" />
           <primitive object={mats.side} attach="material-1" />
@@ -396,6 +478,26 @@ export const Character: React.FC<CharProps> = ({
           <primitive object={mats.shirt} attach="material-4" />
           <primitive object={mats.side} attach="material-5" />
         </mesh>
+        <mesh geometry={GEO.belt} material={mats.belt} position={[0, 0.06, 0]} />
+        <mesh position={[0, 0.06, 0.53]}>
+          <boxGeometry args={[0.3, 0.16, 0.04]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.3} />
+        </mesh>
+        {look.acc?.includes("backpack") && (
+          <group position={[0, 1.05 + breathe, -0.78]}>
+            <mesh material={mats.acc} castShadow>
+              <boxGeometry args={[1.5, 1.6, 0.6]} />
+            </mesh>
+            <mesh material={mats.dark} position={[0, -0.25, -0.32]}>
+              <boxGeometry args={[1.1, 0.6, 0.08]} />
+            </mesh>
+            {[-0.5, 0.5].map((sx) => (
+              <mesh key={sx} material={mats.dark} position={[sx, 0.35, 1.32]}>
+                <boxGeometry args={[0.2, 1.3, 0.05]} />
+              </mesh>
+            ))}
+          </group>
+        )}
         {look.shirtStyle === "hoodie" && <mesh geometry={GEO.hood} material={mats.side} position={[0, 1.92 + breathe, -0.42]} rotation={[0.35, 0, 0]} castShadow />}
         {/* arms */}
         {[
@@ -409,13 +511,46 @@ export const Character: React.FC<CharProps> = ({
           </group>
         ))}
         {/* head */}
-        <group position={[0, 2.62 + breathe, 0]} rotation={[headTilt + (talk ? Math.sin(tt * 4.3) * 0.04 : 0), headYaw + headIdle, 0]}>
-          <mesh geometry={GEO.head} material={mats.skin} castShadow />
-          <mesh position={[0, -0.02, 0.605]}>
-            <planeGeometry args={[1.0, 1.0]} />
+        <group position={[0, 2.62 + breathe, 0]} rotation={[headTilt + headNod, headYaw + headIdle, 0]}>
+          <mesh geometry={headGeo} material={mats.skin} castShadow />
+          <mesh geometry={faceGeo} position={[0, -0.02, 0]}>
             <meshBasicMaterial map={face} transparent />
           </mesh>
           <Hair color={look.hair} style={look.hairStyle} seed={look.seed} />
+          {look.acc?.includes("cap") && (
+            <group position={[0, 0.42, 0]}>
+              <mesh material={mats.acc} castShadow>
+                <sphereGeometry args={[0.72, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              </mesh>
+              <mesh material={mats.acc} position={[0, 0.02, 0.78]} rotation={[0.12, 0, 0]} castShadow>
+                <boxGeometry args={[1.1, 0.07, 0.65]} />
+              </mesh>
+            </group>
+          )}
+          {look.acc?.includes("headphones") && (
+            <group>
+              <mesh material={mats.dark} position={[0, 0.05, 0]}>
+                <torusGeometry args={[0.8, 0.07, 10, 32, Math.PI]} />
+              </mesh>
+              {[-0.74, 0.74].map((sx) => (
+                <mesh key={sx} material={mats.acc} position={[sx, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+                  <cylinderGeometry args={[0.3, 0.3, 0.22, 20]} />
+                </mesh>
+              ))}
+            </group>
+          )}
+          {look.acc?.includes("glasses") && (
+            <group position={[0, 0.08, 0.68]}>
+              {[-0.21, 0.21].map((sx) => (
+                <mesh key={sx} material={mats.dark} position={[sx, 0, 0]}>
+                  <torusGeometry args={[0.15, 0.03, 8, 24]} />
+                </mesh>
+              ))}
+              <mesh material={mats.dark}>
+                <boxGeometry args={[0.14, 0.03, 0.03]} />
+              </mesh>
+            </group>
+          )}
         </group>
       </group>
       {counter !== undefined && <Label text={counter} kind="counter" color={counterColor} y={6.25 - hop * 0} height={0.62} scale={counterScale} />}
@@ -732,19 +867,22 @@ export const Bench: React.FC<{ x: number; z: number; rotY?: number }> = ({ x, z,
   </group>
 );
 
-export const StreetLamp: React.FC<{ x: number; z: number; on?: boolean }> = ({ x, z, on }) => (
-  <group position={[x, 0, z]}>
-    <mesh position={[0, 4, 0]} castShadow>
-      <cylinderGeometry args={[0.15, 0.2, 8, 8]} />
-      <meshStandardMaterial color="#2f3136" />
-    </mesh>
-    <mesh position={[0, 8.2, 0]}>
-      <boxGeometry args={[0.9, 0.6, 0.9]} />
-      <meshStandardMaterial color="#fff3c4" emissive={on ? "#ffd27a" : "#000"} emissiveIntensity={on ? 2 : 0} />
-    </mesh>
-    {on && <pointLight position={[0, 7.6, 0]} intensity={80} distance={18} color="#ffd9a0" />}
-  </group>
-);
+export const StreetLamp: React.FC<{ x: number; z: number; on?: boolean | number }> = ({ x, z, on }) => {
+  const k = typeof on === "number" ? Math.max(0, Math.min(1, on)) : on ? 1 : 0;
+  return (
+    <group position={[x, 0, z]}>
+      <mesh position={[0, 4, 0]} castShadow>
+        <cylinderGeometry args={[0.15, 0.2, 8, 8]} />
+        <meshStandardMaterial color="#2f3136" />
+      </mesh>
+      <mesh position={[0, 8.2, 0]}>
+        <boxGeometry args={[0.9, 0.6, 0.9]} />
+        <meshStandardMaterial color="#fff3c4" emissive="#ffd27a" emissiveIntensity={k * 2.4} />
+      </mesh>
+      {k > 0.02 && <pointLight position={[0, 7.6, 0]} intensity={45 * k} distance={16} color="#ffd9a0" />}
+    </group>
+  );
+};
 
 /** Falling rain streaks; pass t (seconds). */
 export const Rain: React.FC<{ t: number; center?: [number, number] }> = ({ t, center = [0, 5] }) => (
