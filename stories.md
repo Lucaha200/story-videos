@@ -24,3 +24,4 @@
 |---|---|---|---|---|---|---|---|
 | 2026-12-08 | words-left | a number above your head shows how many words you have left | In this town, everyone has a limited number of words | scheduled 2026-12-08 17:00, private (first test) | heartfelt | happy twist | – |
 | 2026-12-08 | sad-rain | it only rains on people who are sad (a little cloud follows you) | In this town, it only rains on people who are sad | re-rendered in improved HQ look (sad-rain-hq.mp4), uploaded 2026-12-08 ~15:20, private | heartfelt | happy twist | – |
+| 2026-12-08 | streetlights-part1 | if you are outside when the streetlights turn on, you disappear | In this town, you must be inside before the streetlights turn on (Part 1) | extra video (HQ look, new animation), uploaded 2026-12-08 ~17:05, private | mystery | cliffhanger | Part 1 – Part 2 only on the owner's request (needs the HQ look; do NOT make it in a daily run) |

@@ -1,0 +1,31 @@
+{
+  "id": "streetlights-part1",
+  "title": "In this town, you must be inside before the streetlights turn on (Part 1) #roblox #story",
+  "description": "In this town, when the streetlights turn on, anyone still outside disappears. My best friend Max never believed it... Should I go outside tonight to find him? 👇 #roblox #robloxstory #inthistown #shorts",
+  "tags": ["roblox", "roblox story", "in this town", "shorts", "animation", "mystery", "part 1"],
+  "voice": "am_michael",
+  "emphasis": ["streetlights", "inside", "disappears", "max", "never", "stopped", "orange", "run", "click", "empty", "who's", "tonight", "outside"],
+  "lines": [
+    { "text": "In this town, when the streetlights turn on, you have to be inside.", "gap": 0.1 },
+    { "text": "Because anyone still outside... just disappears.", "speed": 0.95 },
+    { "text": "My best friend Max never believed it." },
+    { "text": "Tonight, his watch stopped at eight fifty-five." },
+    { "text": "We were still at the park when the sky turned orange." },
+    { "text": "RUN, MAX!", "speed": 1.05, "volume": 1.3, "hush_music": true },
+    { "text": "I made it to my door. He was right behind me." },
+    { "text": "Then... click.", "speed": 0.85, "pause": true, "gap": 0.5 },
+    { "text": "I turned around. The street was empty.", "pause": true, "gap": 0.45 },
+    { "text": "The next morning, I knocked on his door." },
+    { "text": "His mom smiled at me and said..." },
+    { "text": "Who's Max?", "speed": 0.9, "pause": true, "gap": 0.4 },
+    { "text": "So tonight, I'm staying outside. When the streetlights turn on." }
+  ],
+  "sfx": [
+    { "type": "bell", "line": 0, "frac": 0.45 },
+    { "type": "ticks", "line": 3, "count": 3 },
+    { "type": "thud", "line": 6, "frac": 0.35 },
+    { "type": "thud", "line": 7, "frac": 0.6 },
+    { "type": "whoosh", "line": 8, "frac": 0.1 },
+    { "type": "bell", "line": 11, "frac": 0.2 }
+  ]
+}
