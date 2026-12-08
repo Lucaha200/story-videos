@@ -1,15 +1,25 @@
 # Story log
 
-## Upload procedure (Metricool → YouTube)
+## Upload procedure (Metricool → YouTube) – tested 2026-12-08
 
-_Not tested yet – to be filled in once the Metricool connector is connected and a test upload has worked._
+1. Compress the render for upload:
+   `ffmpeg -y -i out/<id>.mp4 -c:v libx264 -preset veryfast -crf 24 -c:a aac -b:a 128k -movflags +faststart videos/<id>.mp4`
+2. Commit `videos/<id>.mp4`, `stories/<id>.json` and the updated `stories.md`, then push to `main`.
+   Metricool fetches the file from the raw GitHub URL (GitHub Pages is NOT needed):
+   `https://raw.githubusercontent.com/Lucaha200/story-videos/main/videos/<id>.mp4`
+   Wait until `curl -sI` on that URL returns 200 before scheduling (raw can lag a few seconds after a push).
+3. Metricool brand: blogId `8677893` (timezone Europe/Berlin, YouTube channel linked).
+   Call `createScheduledPost` with `draft: false`, `autoPublish: true`, providers `[{"network":"youtube"}]`,
+   `media: [<raw url>]`, `text` = description, `publicationDate {dateTime, timezone:"Europe/Berlin"}` and
+   `youtubeData: {title, type:"short", privacy:<see below>, tags, category:"FILM_ANIMATION", madeForKids:false, isAiGeneratedContent:false}`.
+   Metricool copies the file to its own storage, so the post keeps working.
+4. Times: video 1 at 17:00, video 2 at 17:20 Europe/Berlin on the day of the run. If a time has already passed,
+   use the next free quarter hour.
 
-Defaults agreed with the owner:
-- 2 videos per day, scheduled for ~17:00 and ~17:20 Europe/Berlin.
-- First days: upload as **private** (owner reviews them), until the owner says to switch to public.
+**Privacy: `private`** until the owner says to switch to public. (Change this line when they do.)
 
 ## Used stories (never reuse a rule)
 
 | date | id | rule | title | status |
 |---|---|---|---|---|
-| 2026-12-08 | words-left | a number above your head shows how many words you have left | In this town, everyone has a limited number of words | made manually, not uploaded |
+| 2026-12-08 | words-left | a number above your head shows how many words you have left | In this town, everyone has a limited number of words | scheduled 2026-12-08 17:00, private (first test) |

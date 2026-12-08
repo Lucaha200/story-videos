@@ -10,8 +10,7 @@ black outline showing 2–3 words at a time with key words in CAPS.
 ## 0. Set up the workspace (fresh session)
 
 ```bash
-mkdir -p /home/claude/kit && cd /home/claude/kit
-# write every file of this artifact into /home/claude/kit, keeping paths (src/..., scripts/..., etc.)
+# run inside the cloned repo (Lucaha200/story-videos)
 npm install
 pip install --break-system-packages -q kokoro-onnx soundfile
 mkdir -p models
@@ -99,9 +98,9 @@ Then copy `story.json` to `stories/<id>.json` before starting the next story.
 
 ## 5. Publish (Metricool → YouTube)
 
-See the "Upload" section in `stories.md` header for the current, tested upload procedure.
+Follow the "Upload procedure" section at the top of `stories.md` (tested, includes the privacy setting).
 
 ## 6. Log
 
-Append one line per video to `stories.md` (date, id, rule, title, status) and republish that file to this
-artifact so the next run sees it.
+Append one line per video to `stories.md` (date, id, rule, title, status), commit and push to `main`
+so the next run sees it.
