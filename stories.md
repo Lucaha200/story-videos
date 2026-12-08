@@ -23,4 +23,4 @@
 | date | id | rule | title | status |
 |---|---|---|---|---|
 | 2026-12-08 | words-left | a number above your head shows how many words you have left | In this town, everyone has a limited number of words | scheduled 2026-12-08 17:00, private (first test) |
-| 2026-12-08 | sad-rain | it only rains on people who are sad (a little cloud follows you) | In this town, it only rains on people who are sad | scheduled 2026-12-08 16:00, private |
+| 2026-12-08 | sad-rain | it only rains on people who are sad (a little cloud follows you) | In this town, it only rains on people who are sad | re-rendered in improved HQ look (sad-rain-hq.mp4), uploaded 2026-12-08 ~15:20, private |
