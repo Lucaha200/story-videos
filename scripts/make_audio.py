@@ -15,11 +15,21 @@ story = json.load(open(story_path))
 k = Kokoro(model, voices)
 voice = story.get("voice", "am_michael")
 
+# Pacing (viewer retention): narration is read a bit faster than normal and the pauses
+# between lines are short. A line may still ask for a longer dramatic pause with "pause": true.
+PACE = story.get("pace", 1.1)          # global speed multiplier
+MAX_GAP = story.get("max_gap", 0.3)    # seconds; longer gaps are clipped unless "pause": true
 clips, timing, t = [], [], 0.0
 sr = 24000
 for i, line in enumerate(story["lines"]):
-    s, sr = k.create(line["text"], voice=voice, speed=line.get("speed", 1.0), lang="en-us")
-    t += line.get("gap", 0.4)
+    s, sr = k.create(line["text"], voice=voice, speed=min(1.5, line.get("speed", 1.0) * PACE), lang="en-us")
+    if i == 0:
+        gap = min(line.get("gap", 0.1), 0.15)   # hook: the first word starts almost immediately
+    elif line.get("pause"):
+        gap = line.get("gap", 0.6)
+    else:
+        gap = min(line.get("gap", 0.2), MAX_GAP)
+    t += gap
     timing.append({"text": line["text"], "start": round(t, 3), "dur": round(len(s) / sr, 3)})
     clips.append(s * line.get("volume", 1.0))
     t += len(s) / sr
@@ -63,6 +73,12 @@ def put(start, sig):
 def ev_time(e):
     l = timing[e["line"]]
     return l["start"] + e.get("offset", l["dur"] * e.get("frac", 0))
+# a soft whoosh on every cut (each new line = new shot) keeps the energy up
+if story.get("cut_whoosh", True):
+    for l in timing[1:]:
+        L = int(0.35 * sr); s_ = rng.normal(0, 1, L); s_ = np.convolve(s_, np.ones(40) / 40, "same")
+        put(l["start"] - 0.12, s_ * np.sin(np.linspace(0, np.pi, L)) * 0.22)
+
 for e in story.get("sfx", []):
     st = ev_time(e)
     if e["type"] == "splash":

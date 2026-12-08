@@ -18,9 +18,9 @@
 
 **Privacy: `private`** until the owner says to switch to public. (Change this line when they do.)
 
-## Used stories (never reuse a rule)
+## Used stories (never reuse a rule; check genre/ending of the last two before picking)
 
-| date | id | rule | title | status |
-|---|---|---|---|---|
-| 2026-12-08 | words-left | a number above your head shows how many words you have left | In this town, everyone has a limited number of words | scheduled 2026-12-08 17:00, private (first test) |
-| 2026-12-08 | sad-rain | it only rains on people who are sad (a little cloud follows you) | In this town, it only rains on people who are sad | re-rendered in improved HQ look (sad-rain-hq.mp4), uploaded 2026-12-08 ~15:20, private |
+| date | id | rule | title | status | genre | ending | series |
+|---|---|---|---|---|---|---|---|
+| 2026-12-08 | words-left | a number above your head shows how many words you have left | In this town, everyone has a limited number of words | scheduled 2026-12-08 17:00, private (first test) | heartfelt | happy twist | – |
+| 2026-12-08 | sad-rain | it only rains on people who are sad (a little cloud follows you) | In this town, it only rains on people who are sad | re-rendered in improved HQ look (sad-rain-hq.mp4), uploaded 2026-12-08 ~15:20, private | heartfelt | happy twist | – |

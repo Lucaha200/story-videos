@@ -29,15 +29,37 @@ The machine has 2 cores: never pass `--concurrency` above 2.
 Read `stories.md` first and pick a rule that has **not** been used. Each story must feel different
 (new rule, new names, new places) – YouTube demonetises repetitive mass-produced content.
 
-Story rules:
-- Opens with "In this town, …" (or "In this world, …") + ONE strange rule that changes everyday life.
-- First person ("I"), a best friend with a name, a problem caused by the rule, and an emotional twist at the end.
-- 11–15 narration lines, short sentences, total audio 38–48 s. One line ≈ one shot.
+Story rules (retention-first – these decide how many people watch to the end):
+- **Hook in the first second.** Line 0 starts after ~0.1 s and states the strange rule: "In this town, …"
+  (or "In this world, …"). ONE simple rule that changes everyday life and makes people ask "and then?".
+- **Stakes by ~5 seconds.** Line 1 (at the latest line 2) says what the rule means for *me* personally –
+  the problem, the danger or the unfairness. No slow world-building before the conflict.
+- **Tight pacing.** Short sentences, no filler. Audio is read at 1.1× and gaps are capped at 0.3 s by
+  make_audio.py; only use `"pause": true` (with a `gap`) for one real dramatic beat. Every line is a new shot.
+- **Loop.** The last line must lead straight back into the first one, so the video plays again seamlessly
+  (e.g. last line "…and that's why, in this town," → first line "In this town, everyone …"; or the last
+  image matches the first). Mention the loop idea in `stories.md`.
+- **Ask for comments.** End on a question to the viewer or a cliffhanger. Make it part of the last line or
+  add one extra short line (e.g. "Would you trade your words for a friend?", "Should I open the door? Part 2?").
+  The `description` ends with the same question.
+- **Series.** Stories happen in the same town and can reuse recurring characters. A cliffhanger story gets
+  "Part 1" in its title and status `part2_pending` in `stories.md`; a later run makes "Part 2" (same rule,
+  same characters and looks, title "… Part 2") before starting new rules when one is pending
+  (at most one Part 2 per day, the other video is a new rule).
+- **Variety (also required by YouTube's monetisation rules against repetitive/template content).** Rotate the
+  genre – heartfelt, mystery, light spooky (no gore), superpower, funny, rivalry/betrayal, sacrifice – and the
+  ending type – happy twist, bittersweet, shocking reveal, cliffhanger, funny punchline. Never use the same
+  genre or the same ending type as the previous two videos in `stories.md`, never repeat a rule, and give the
+  characters new names and looks (except recurring series characters).
+- **Visual hook.** Shot 0 must show the most striking image of the rule right away (a close-up of the
+  number above a head, the cloud appearing, the strange object) – never a calm establishing shot.
+  Fast first cuts: lines 0–2 each get their own punchy camera move.
+- First person ("I"), 11–15 narration lines, total audio 35–45 s.
 - Family friendly (the audience is young): no gore, no on-screen death, no romance, nothing scary beyond mild suspense.
 - `emphasis`: the words that should appear in CAPS in captions.
-- `twist_line`: index of the line where the music turns from minor to major (the happy turn).
+- `twist_line`: index of the line where the music turns from minor to major (the happy turn); leave it out for a sad, spooky or cliffhanger ending so the music stays tense.
 - `hush_music: true` on a shouted line; `volume` up to 1.3 for shouting.
-- `sfx`: `splash | thud | whoosh | bell | ticks(count) | sparkle`, each with `line` and `offset` (s) or `frac` (0–1 of the line).
+- `sfx`: `splash | thud | whoosh | bell | ticks(count) | sparkle | rain(dur, level)`, each with `line` and `offset` (s) or `frac` (0–1 of the line). A soft whoosh is added on every cut automatically (`"cut_whoosh": false` turns it off).
 - `voice`: `am_michael` (default narrator). Others: `am_adam`, `am_puck`, `af_heart`, `af_bella`.
 - `title` (≤ 90 chars, include #roblox #story), `description` (with hashtags incl. #shorts), `tags`.
 
@@ -49,8 +71,8 @@ This writes `public/audio.wav` and `src/timing.json` and prints every line's sta
 
 ## 2. Write the scenes → `src/Story.tsx`
 
-`src/Story.tsx` currently holds the first approved story ("words left") as the reference example – study it,
-then rewrite it for the new story. Keep the overall structure:
+`src/Story.tsx` holds the latest approved story ("sad rain"), `examples/words-left.Story.tsx` the first one – study them,
+then rewrite `src/Story.tsx` for the new story. Keep the overall structure:
 - `Scene` picks shot `k` from the time `t` with `shotStart(i)` (one shot per narration line), sets
   `Background` (sky colours), `Lights` (`<Lights />`, `<Lights dim />`, `<Lights warm />`, `<NightLights />`),
   a world, a `CameraRig` and the actors.
@@ -102,5 +124,5 @@ Follow the "Upload procedure" section at the top of `stories.md` (tested, includ
 
 ## 6. Log
 
-Append one line per video to `stories.md` (date, id, rule, title, status), commit and push to `main`
+Append one line per video to `stories.md` (date, id, rule, title, status, genre, ending, series – e.g. `Part 1 (part2_pending)`), commit and push to `main`
 so the next run sees it.
