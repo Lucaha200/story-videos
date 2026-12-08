@@ -1,100 +1,97 @@
 {
  "lines": [
   {
-   "text": "In this town, everyone has a number above their head.",
+   "text": "In this town, it only rains on people who are sad.",
    "start": 0.5,
-   "dur": 3.221
+   "dur": 3.413
   },
   {
-   "text": "It shows how many words you have left. For the rest of your life.",
-   "start": 4.071,
+   "text": "A little cloud follows you around. Everyone can see how you feel.",
+   "start": 4.263,
+   "dur": 4.267
+  },
+  {
+   "text": "So when people get sad here... they hide inside.",
+   "start": 8.93,
+   "dur": 3.349
+  },
+  {
+   "text": "My best friend Mia always had sunshine. Every single day.",
+   "start": 12.829,
+   "dur": 4.032
+  },
+  {
+   "text": "Until today. A tiny cloud appeared above her head.",
+   "start": 17.211,
    "dur": 3.819
   },
   {
-   "text": "When it hits zero... you can never speak again.",
-   "start": 8.34,
-   "dur": 3.157
+   "text": "By lunch, she was soaking wet. And everyone stared.",
+   "start": 21.43,
+   "dur": 3.221
   },
   {
-   "text": "My best friend Leo had over ten thousand words.",
-   "start": 12.097,
-   "dur": 3.136
+   "text": "She ran to the park and sat down, all alone.",
+   "start": 25.051,
+   "dur": 3.115
   },
   {
-   "text": "I only had twelve.",
-   "start": 15.483,
-   "dur": 1.685
+   "text": "I didn't know what to say.",
+   "start": 28.616,
+   "dur": 1.771
   },
   {
-   "text": "So I never said a single word. Not even to him.",
-   "start": 17.619,
-   "dur": 3.243
+   "text": "So I walked into her rain, and sat down next to her.",
+   "start": 30.787,
+   "dur": 3.285
   },
   {
-   "text": "Then one day, Leo fell into the lake.",
-   "start": 21.461,
-   "dur": 2.432
-  },
-  {
-   "text": "HELP! LEO IS DROWNING!",
-   "start": 24.243,
-   "dur": 1.429
-  },
-  {
-   "text": "Four words. Gone. Eight left.",
-   "start": 25.823,
+   "text": "Why are you getting wet? she asked.",
+   "start": 34.422,
    "dur": 2.261
   },
   {
-   "text": "They pulled him out. And I used four more.",
-   "start": 28.584,
-   "dur": 2.752
+   "text": "Because nobody should be sad alone.",
+   "start": 37.083,
+   "dur": 2.219
   },
   {
-   "text": "You're my best friend.",
-   "start": 31.686,
-   "dur": 1.557
+   "text": "The next morning, two little clouds floated over the town.",
+   "start": 40.002,
+   "dur": 3.52
   },
   {
-   "text": "The next morning, my number said one thousand and four.",
-   "start": 33.943,
-   "dur": 3.435
-  },
-  {
-   "text": "Leo had given me a thousand of his.",
-   "start": 37.728,
-   "dur": 2.496
+   "text": "And for the first time ever, they made a rainbow.",
+   "start": 43.872,
+   "dur": 2.923
   }
  ],
- "total": 42.22,
+ "total": 48.79,
  "events": {
-  "sfx0": 22.761,
-  "sfx1": 24.243,
-  "sfx2": 31.686,
-  "sfx3": 36.519
+  "sfx0": 0.8,
+  "sfx1": 19.502,
+  "sfx2": 21.43,
+  "sfx3": 25.051,
+  "sfx4": 41.41,
+  "sfx5": 45.187
  },
  "emphasis": [
-  "number",
-  "words",
-  "zero",
-  "never",
-  "leo",
-  "thousand",
-  "twelve",
-  "single",
-  "lake",
-  "help",
-  "drowning",
-  "gone",
-  "eight",
-  "pulled",
-  "four",
-  "best",
-  "friend",
-  "morning",
-  "given",
-  "town",
-  "life",
-  "him"
+  "rains",
+  "sad",
+  "feel",
+  "hide",
+  "inside",
+  "mia",
+  "sunshine",
+  "cloud",
+  "soaking",
+  "stared",
+  "alone",
+  "say",
+  "rain",
+  "wet",
+  "nobody",
+  "two",
+  "rainbow"
  ]
 }

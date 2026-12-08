@@ -307,11 +307,13 @@ export type CharProps = {
   headTilt?: number;
   headYaw?: number;
   phase?: number;
+  /** Roblox-style sit: legs straight forward. Put pos y≈-0.1 on a Bench seat. */
+  sit?: boolean;
 };
 
 export const Character: React.FC<CharProps> = ({
   look, pos, rotY = 0, t, walk, wave, armsUp, flail, armsForward, jump, talk, mood = "happy", counter, counterColor = "#ffd54a",
-  counterScale = 1, bubble, tilt = 0, pitch = 0, headTilt = 0, headYaw = 0, phase = 0,
+  counterScale = 1, bubble, tilt = 0, pitch = 0, headTilt = 0, headYaw = 0, phase = 0, sit,
 }) => {
   const mats = useMemo(() => {
     const skin = new THREE.MeshStandardMaterial({ color: look.skin, roughness: 0.6 });
@@ -367,8 +369,8 @@ export const Character: React.FC<CharProps> = ({
     rArm = -0.35 + Math.sin(tt * 5) * 0.25;
     rArmZ = 0.12;
   }
-  const legL = walk ? swing : jump ? -0.25 : 0;
-  const legR = walk ? -swing : jump ? -0.25 : 0;
+  const legL = sit ? -1.5 : walk ? swing : jump ? -0.25 : 0;
+  const legR = sit ? -1.5 : walk ? -swing : jump ? -0.25 : 0;
   const headIdle = Math.sin(tt * 0.9) * 0.08 + (talk ? Math.sin(tt * 4.3) * 0.06 : 0);
 
   return (
@@ -789,3 +791,48 @@ export const Car: React.FC<{ x: number; z: number; rotY?: number; color?: string
     ))}
   </group>
 );
+
+/** A small personal rain cloud floating above a character; rain falls inside `radius`. scale 0..1 to grow it. */
+export const RainCloud: React.FC<{ x: number; z: number; t: number; scale?: number; y?: number; radius?: number; raining?: boolean; dark?: boolean }> = ({ x, z, t, scale = 1, y = 8.3, radius = 1.6, raining = true, dark = true }) => {
+  if (scale <= 0.01) return null;
+  const col = dark ? "#8d96a3" : "#f4f6f8";
+  const puffs: [number, number, number, number][] = [[0, 0, 0, 1.1], [-1.0, -0.15, 0.1, 0.85], [1.0, -0.1, -0.1, 0.9], [-0.45, 0.45, -0.2, 0.8], [0.5, 0.4, 0.2, 0.75], [0, -0.25, 0.6, 0.8]];
+  return (
+    <group position={[x, y, z]} scale={scale}>
+      {puffs.map(([px, py, pz, r], i) => (
+        <mesh key={i} position={[px, py + Math.sin(t * 1.5 + i) * 0.05, pz]} castShadow>
+          <sphereGeometry args={[r, 20, 14]} />
+          <meshStandardMaterial color={col} roughness={0.9} />
+        </mesh>
+      ))}
+      {raining &&
+        Array.from({ length: 40 }).map((_, i) => {
+          const a = rnd(i + 3) * Math.PI * 2;
+          const r = Math.sqrt(rnd(i + 50)) * radius;
+          const fall = (rnd(i + 9) * 9 + t * 14) % 9;
+          return (
+            <mesh key={`d${i}`} position={[Math.cos(a) * r, -0.6 - fall, Math.sin(a) * r]}>
+              <boxGeometry args={[0.05, 0.55, 0.05]} />
+              <meshBasicMaterial color="#9fc6ff" transparent opacity={0.75} />
+            </mesh>
+          );
+        })}
+    </group>
+  );
+};
+
+/** Rainbow arc (faces +z). p 0..1 grows it in. */
+export const Rainbow: React.FC<{ x: number; y: number; z: number; size?: number; p?: number }> = ({ x, y, z, size = 2, p = 1 }) => {
+  if (p <= 0.01) return null;
+  const cols = ["#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#0a84ff", "#5e5ce6"];
+  return (
+    <group position={[x, y, z]} scale={size}>
+      {cols.map((c, i) => (
+        <mesh key={c} rotation={[0, 0, 0]}>
+          <torusGeometry args={[1.2 - i * 0.1, 0.05, 8, 48, Math.PI * p]} />
+          <meshBasicMaterial color={c} />
+        </mesh>
+      ))}
+    </group>
+  );
+};

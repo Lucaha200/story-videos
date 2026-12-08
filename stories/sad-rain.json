@@ -1,0 +1,32 @@
+{
+  "id": "sad-rain",
+  "title": "In this town, it only rains on people who are sad #roblox #story",
+  "description": "In this town, a little cloud rains on you when you're sad. Everyone can see it. Then it started raining on my best friend... #roblox #robloxstory #inthistown #shorts",
+  "tags": ["roblox", "roblox story", "in this town", "shorts", "animation", "friendship"],
+  "voice": "am_michael",
+  "twist_line": 11,
+  "emphasis": ["rains", "sad", "feel", "hide", "inside", "mia", "sunshine", "cloud", "soaking", "stared", "alone", "say", "rain", "wet", "nobody", "two", "rainbow"],
+  "lines": [
+    { "text": "In this town, it only rains on people who are sad.", "gap": 0.5 },
+    { "text": "A little cloud follows you around. Everyone can see how you feel.", "gap": 0.35 },
+    { "text": "So when people get sad here... they hide inside.", "gap": 0.4 },
+    { "text": "My best friend Mia always had sunshine. Every single day.", "gap": 0.55 },
+    { "text": "Until today. A tiny cloud appeared above her head.", "speed": 0.95, "gap": 0.35 },
+    { "text": "By lunch, she was soaking wet. And everyone stared.", "gap": 0.4 },
+    { "text": "She ran to the park and sat down, all alone.", "gap": 0.4 },
+    { "text": "I didn't know what to say.", "speed": 0.92, "gap": 0.45 },
+    { "text": "So I walked into her rain, and sat down next to her.", "gap": 0.4 },
+    { "text": "Why are you getting wet? she asked.", "speed": 0.95, "gap": 0.35 },
+    { "text": "Because nobody should be sad alone.", "speed": 0.9, "gap": 0.4 },
+    { "text": "The next morning, two little clouds floated over the town.", "gap": 0.7 },
+    { "text": "And for the first time ever, they made a rainbow.", "speed": 0.95, "gap": 0.35 }
+  ],
+  "sfx": [
+    { "type": "rain", "line": 0, "offset": 0.3, "dur": 4.5, "level": 0.07 },
+    { "type": "thud", "line": 4, "frac": 0.6 },
+    { "type": "rain", "line": 5, "offset": 0, "dur": 3.5, "level": 0.1 },
+    { "type": "rain", "line": 6, "offset": 0, "dur": 14, "level": 0.12 },
+    { "type": "whoosh", "line": 11, "frac": 0.4 },
+    { "type": "sparkle", "line": 12, "frac": 0.45 }
+  ]
+}

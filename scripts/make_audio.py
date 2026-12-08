@@ -2,7 +2,7 @@
 
 usage: python3 -I scripts/make_audio.py story.json models/kokoro.onnx models/voices.bin
 writes: public/audio.wav and src/timing.json
-sfx types: splash, ticks (count), sparkle, whoosh, thud, bell
+sfx types: splash, ticks (count), sparkle, whoosh, thud, bell, rain (dur, level)
 """
 import json, sys, os
 import numpy as np
@@ -82,6 +82,10 @@ for e in story.get("sfx", []):
         for kk in range(e.get("count", 4)):
             L = int(0.05 * sr); x2 = np.arange(L) / sr
             put(l["start"] + l["dur"] * (kk + 0.8) / e.get("count", 4), np.sin(2 * np.pi * 1800 * x2) * np.exp(-x2 * 60) * 0.22)
+    elif e["type"] == "rain":
+        L = int(e.get("dur", 4) * sr); s = rng.normal(0, 1, L); s = np.convolve(s, np.ones(4) / 4, "same")
+        env = np.minimum(1, np.arange(L) / (0.6 * sr)) * np.minimum(1, (L - np.arange(L)) / (0.8 * sr))
+        put(st, s * env * e.get("level", 0.12))
     elif e["type"] == "sparkle":
         for kk, f in enumerate([1568, 2093, 2637, 3136]):
             L = int(0.6 * sr); x2 = np.arange(L) / sr

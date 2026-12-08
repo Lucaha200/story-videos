@@ -2,198 +2,209 @@ import React from "react";
 import { AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Audio } from "@remotion/media";
-import { L, at, end, fmt, shotStart, TOTAL as SHORT_TOTAL } from "./lib/timing";
+import { L, at, end, shotStart, TOTAL } from "./lib/timing";
 import { Captions } from "./lib/captions";
-import { Background, CameraRig, Character, Lake, Lights, Look, Splash, Town } from "./lib/three-parts";
+import { Background, Bench, CameraRig, Character, Desk, Lights, Look, RainCloud, Rainbow, Room, Town, Tree } from "./lib/three-parts";
 
-/* story-specific state: the word counters */
-const spoken = (t: number, i: number, words: number) => Math.max(0, Math.min(words, Math.floor(((t - at(i)) / L[i].dur) * words + 0.2)));
-const myCount = (t: number) => (t >= at(11) + L[11].dur * 0.75 ? 1004 : 12 - spoken(t, 7, 4) - spoken(t, 10, 4));
-const leoCount = (t: number) => (t >= at(12) + 0.4 ? 9482 : 10482);
-
+/* Story: "sad-rain" – in this town it only rains on people who are sad. */
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = { ...clamp, easing: Easing.inOut(Easing.cubic) };
 type V3 = [number, number, number];
 const mix3 = (p: number, a: V3, b: V3): V3 => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p];
 
-const ME: Look = { skin: "#f5cfa0", shirt: "#1f4fd1", shirtStyle: "star", accent: "#e9f0ff", jeans: ["#1c2f55", "#4d6fa8"], hair: "#6b4a2b", hairStyle: "messy", seed: 3 };
-const LEO: Look = { skin: "#b97a4c", shirt: "#d91f26", shirtStyle: "hoodie", accent: "#1a1a1a", jeans: ["#22314f", "#58709c"], hair: "#141414", hairStyle: "messy", seed: 11 };
-const PLAID: Look = { skin: "#f1c9a0", shirt: "#6a6e75", shirtStyle: "plaid", accent: "#1d1d1d", jeans: ["#1b2538", "#3f577e"], hair: "#121212", hairStyle: "short", seed: 5 };
-const PINK: Look = { skin: "#ffe0bd", shirt: "#ff5fa8", shirtStyle: "plain", accent: "#fff", jeans: ["#24365c", "#6a8ac0"], hair: "#4a2c1a", hairStyle: "long", seed: 8 };
-const STRIPE: Look = { skin: "#d9a066", shirt: "#e8dcc0", shirtStyle: "stripe", accent: "#2a2a2a", jeans: ["#1f2a40", "#47608c"], hair: "#d6b25a", hairStyle: "messy", seed: 21 };
-const OLD: Look = { skin: "#eac4a0", shirt: "#7d7f86", shirtStyle: "plain", accent: "#fff", jeans: ["#2b2b30", "#55555c"], hair: "#dcdcdc", hairStyle: "short", seed: 2 };
-const DAD: Look = { skin: "#c68642", shirt: "#2f5d34", shirtStyle: "plain", accent: "#fff", jeans: ["#20283a", "#3d4f70"], hair: "#222", hairStyle: "short", seed: 13 };
-
+const ME: Look = { skin: "#f5cfa0", shirt: "#27ae60", shirtStyle: "stripe", accent: "#1c7a43", jeans: ["#1c2f55", "#4d6fa8"], hair: "#d6b25a", hairStyle: "short", seed: 31 };
+const MIA: Look = { skin: "#8d5524", shirt: "#ff5fa8", shirtStyle: "hoodie", accent: "#ffffff", jeans: ["#24365c", "#6a8ac0"], hair: "#2b1a10", hairStyle: "long", seed: 17 };
+const GRUMP: Look = { skin: "#e0ac69", shirt: "#5d6066", shirtStyle: "plain", accent: "#fff", jeans: ["#1b2538", "#3f577e"], hair: "#3a3a3a", hairStyle: "short", seed: 41 };
+const KID1: Look = { skin: "#ffdbac", shirt: "#3498db", shirtStyle: "star", accent: "#ffffff", jeans: ["#20283a", "#3d4f70"], hair: "#c0392b", hairStyle: "messy", seed: 9 };
+const KID2: Look = { skin: "#c68642", shirt: "#f39c12", shirtStyle: "plain", accent: "#fff", jeans: ["#2b2b30", "#55555c"], hair: "#111111", hairStyle: "messy", seed: 23 };
+const KID3: Look = { skin: "#f1c9a0", shirt: "#8e44ad", shirtStyle: "plaid", accent: "#2c1a3a", jeans: ["#1f2a40", "#47608c"], hair: "#6b4a2b", hairStyle: "long", seed: 29 };
 
 const Scene: React.FC<{ t: number }> = ({ t }) => {
   let k = 0;
   for (let i = 0; i < L.length; i++) if (t >= shotStart(i)) k = i;
   const s = shotStart(k);
-  const e = k + 1 < L.length ? shotStart(k + 1) : SHORT_TOTAL;
+  const e = k + 1 < L.length ? shotStart(k + 1) : TOTAL;
   const p = (t - s) / (e - s);
-  const me = myCount(t);
-  const myC = { counter: fmt(me), counterColor: me > 12 ? "#ffd54a" : "#ff5a5a" };
-  const leoC = { counter: fmt(leoCount(t)) };
 
-  const sky = { top: "#3d8ef0", bottom: "#c4e6ff", fog: "#c4e6ff" };
+  let sky = { top: "#3d8ef0", bottom: "#c4e6ff", fog: "#c4e6ff" };
+  const grey = { top: "#7d8ca0", bottom: "#cfd6de", fog: "#cfd6de" };
+  const warm = { top: "#ff9b7a", bottom: "#ffe3a8", fog: "#ffe3a8" };
   let world: React.ReactNode = <Town />;
   let lights: React.ReactNode = <Lights />;
   let cam: { pos: V3; look: V3; fov?: number } = { pos: [0, 4, 20], look: [0, 4, 0] };
   let actors: React.ReactNode = null;
 
-  const F0 = at(6) + 0.95; // Leo slips
-  const fallP = interpolate(t, [F0, F0 + 0.45], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
-  const inWater = t > F0 + 0.45;
-  const leoWater = (
-    <Character look={LEO} t={t} pos={[7.8, -4.15 + Math.sin(t * 5) * 0.18, 2.8]} rotY={-0.5} mood="shout" flail {...leoC} />
+  // Mia's cloud appears during line 4
+  const cloudIn = interpolate(t, [at(4) + L[4].dur * 0.5, at(4) + L[4].dur * 0.5 + 0.6], [0, 1], { ...clamp, easing: Easing.out(Easing.back(2)) });
+  const park = (
+    <>
+      <Town />
+      <Bench x={0} z={6} />
+      <Tree x={-7} z={3} s={0.9} />
+      <Tree x={7.5} z={2.5} s={0.95} />
+    </>
   );
+  const miaSit = { look: MIA, t, pos: [1.2, -0.1, 5.9] as V3, sit: true };
 
   switch (k) {
     case 0:
-      cam = { pos: mix3(p, [-1, 3.4, 21], [2, 3.8, 16.5]), look: [1, 4.2, 5] };
+      cam = { pos: mix3(p, [0, 4.4, 21], [1, 4.8, 18]), look: [1, 6.4, 5] };
       actors = (
         <>
-          <Character look={STRIPE} t={t} pos={[-9 + t * 3, 0, 5]} rotY={Math.PI / 2} walk counter="3,201" />
-          <Character look={PINK} t={t} pos={[-2.5, 0, 8]} rotY={0.45} headYaw={0.35} talk={Math.sin(t * 1.6) > 0} counter="742" phase={1} />
-          <Character look={PLAID} t={t} pos={[3, 0, 7]} rotY={-0.45} headYaw={-0.3} talk={Math.sin(t * 1.6) <= 0} mood="happy" counter="18,940" phase={2} />
-          <Character look={OLD} t={t} pos={[12 - t * 2.5, 0, 4.4]} rotY={-Math.PI / 2} walk counter="56,003" phase={3} />
+          <Character look={KID1} t={t} pos={[-9 + t * 2.8, 0, 4.6]} rotY={Math.PI / 2} walk mood="happy" />
+          <Character look={KID2} t={t} pos={[-3, 0, 7.5]} rotY={0.4} headYaw={0.3} mood="happy" phase={1} />
+          <Character look={GRUMP} t={t} pos={[2.5, 0, 6.5]} rotY={-0.2} headTilt={0.2} mood="sad" />
+          <RainCloud x={2.5} z={6.5} t={t} />
         </>
       );
       break;
     case 1:
-      cam = { pos: mix3(p, [4.2, 2.8, 12.5], [3.4, 4.6, 10.6]), look: mix3(p, [3, 5.2, 7], [3, 6.1, 7]), fov: 58 };
+      cam = { pos: mix3(p, [4.5, 5, 16.5], [3.8, 5.3, 15]), look: [2.2, 7.4, 6.5], fov: 60 };
       actors = (
         <>
-          <Character look={PLAID} t={t} pos={[3, 0, 7]} rotY={0.15} mood="neutral" counter="18,940" phase={2} />
-          <Character look={PINK} t={t} pos={[-1.5, 0, 6]} rotY={0.4} counter="742" phase={1} />
+          <Character look={GRUMP} t={t} pos={[2.5, 0, 6.5]} rotY={0.1} headTilt={0.2} mood="sad" />
+          <RainCloud x={2.5} z={6.5} t={t} />
+          <Character look={KID2} t={t} pos={[-1.5, 0, 7.5]} rotY={0.7} headYaw={0.4} mood="shock" talk={t > s + 1.5 && t < s + 2.6} />
         </>
       );
       break;
-    case 2:
-      sky.top = "#8aa0b8";
-      sky.bottom = "#d3dae2";
-      sky.fog = "#d3dae2";
-      lights = <Lights dim />;
-      cam = { pos: mix3(p, [0.2, 4.4, 13.5], [-1.2, 5.3, 10.8]), look: [-2, 5.6, 7] };
-      actors = (
+    case 2: {
+      const z = interpolate(t, [s, e - 0.4], [5, -9.8], clamp);
+      const gone = z < -9.4;
+      cam = { pos: mix3(p, [6, 4.5, 11], [5, 4.8, 9]), look: [0, 3.5, -6] };
+      actors = !gone ? (
         <>
-          <Character look={OLD} t={t} pos={[-2, 0, 7]} rotY={0.2} mood="sad" headTilt={0.22} counter="0" counterColor="#9a9a9a" />
-          <Character look={PINK} t={t} pos={[6 - (t - s) * 2.5, 0, 4.2]} rotY={-Math.PI / 2} walk counter="742" phase={1} />
+          <Character look={GRUMP} t={t} pos={[0, 0, z]} rotY={Math.PI} walk headTilt={0.2} mood="sad" />
+          <RainCloud x={0} z={z} t={t} />
         </>
-      );
+      ) : null;
       break;
+    }
     case 3:
-      cam = { pos: mix3(p, [2.4, 4.6, 15.5], [1.8, 5, 13.5]), look: [1.2, 5.7, 7], fov: 58 };
+      cam = { pos: mix3(p, [0.6, 4.4, 15], [0.4, 4.8, 13.5]), look: [0, 5.4, 6] };
       actors = (
         <>
-          <Character look={LEO} t={t} pos={[1.6, 0, 7]} rotY={-0.15} wave talk={(t - s) % 1.6 < 0.7} {...leoC} />
-          <Character look={ME} t={t} pos={[-1.8, 0, 7.4]} rotY={0.25} headYaw={0.35} mood="happy" {...myC} />
+          <Character look={MIA} t={t} pos={[1.6, 0, 6]} rotY={-0.25} wave mood="happy" talk={(t - s) % 1.8 < 0.8} />
+          <Character look={ME} t={t} pos={[-1.6, 0, 6.3]} rotY={0.3} headYaw={0.3} mood="happy" />
         </>
       );
       break;
-    case 4:
-      cam = { pos: mix3(p, [-1.4, 5.2, 13], [-1.6, 5.4, 11.8]), look: [-1.8, 6.1, 7.4], fov: 58 };
+    case 4: {
+      const appeared = cloudIn > 0.05;
+      cam = { pos: mix3(p, [0.2, 5.4, 14.5], [0, 5.6, 13.2]), look: [0, 7.6, 6], fov: 60 };
       actors = (
         <>
-          <Character look={LEO} t={t} pos={[1.6, 0, 7]} rotY={-0.15} {...leoC} />
-          <Character look={ME} t={t} pos={[-1.8, 0, 7.4]} rotY={0.1} headTilt={0.18} mood="sad" {...myC} />
-        </>
-      );
-      break;
-    case 5: {
-      const cx = -12 + (t - s) * 3.2;
-      cam = { pos: [cx + 6.5, 4.4, 15], look: [cx + 0.5, 4.2, 7] };
-      const leoTalk = t < at(5) + 1.7;
-      actors = (
-        <>
-          <Character look={LEO} t={t} pos={[cx + 1, 0, 6.3]} rotY={Math.PI / 2 - 0.35} walk talk={leoTalk} headYaw={-0.45} bubble={leoTalk ? "…and then the dog jumped!" : undefined} {...leoC} />
-          <Character look={ME} t={t} pos={[cx - 1.2, 0, 8.4]} rotY={Math.PI / 2 - 0.35} walk phase={0.4} headYaw={leoTalk ? 0.35 : 0} mood="neutral" bubble={!leoTalk ? "…" : undefined} {...myC} />
+          <Character look={MIA} t={t} pos={[0, 0, 6]} headTilt={appeared ? -0.25 : 0} mood={!appeared ? "happy" : t < at(4) + L[4].dur * 0.5 + 1.2 ? "shock" : "sad"} />
+          <RainCloud x={0} z={6} t={t} scale={cloudIn} raining={cloudIn > 0.9} />
         </>
       );
       break;
     }
-    case 6:
-      world = <Lake t={t} />;
-      cam = { pos: mix3(p, [5.5, 4.4, 14], [6, 4, 12.5]), look: [7, 2.4, 1] };
+    case 5:
+      world = (
+        <>
+          <Room />
+          <Desk x={-5} z={-4.5} />
+          <Desk x={4.5} z={-5.5} />
+          <Desk x={0} z={-1.5} />
+        </>
+      );
+      sky = { top: "#dfe6ec", bottom: "#eef2f5", fog: "#eef2f5" };
+      lights = <Lights dim />;
+      cam = { pos: mix3(p, [2.4, 5.4, 15], [1.6, 5.4, 13.5]), look: [0, 6.4, 0] };
       actors = (
         <>
-          <Character look={ME} t={t} pos={[-2.2, 0, 3.4]} rotY={0.6} mood={inWater ? "shock" : "happy"} {...myC} />
-          {!inWater ? (
-            <Character look={LEO} t={t} pos={[6.5 + fallP * 1.3, 0.47 - fallP * 4.32, -0.5 + fallP * 3.3]} rotY={-0.4} pitch={fallP * 1.0} tilt={-fallP * 0.5} walk={t < F0 - 0.25 && t > s + 0.3} flail={t > F0 - 0.25} mood={t > F0 - 0.25 ? "shout" : "happy"} {...leoC} />
+          <Character look={KID1} t={t} pos={[-5, 0, -2]} rotY={0.6} headYaw={0.35} mood="shock" />
+          <Character look={KID2} t={t} pos={[4.5, 0, -3]} rotY={-0.6} headYaw={-0.35} mood="shock" phase={2} />
+          <Character look={KID3} t={t} pos={[-2.2, 0, -6]} rotY={0.3} headYaw={0.2} mood="neutral" talk={t > s + 1} phase={3} />
+          <Character look={MIA} t={t} pos={[0, 0, 2.5]} headTilt={0.3} mood="sad" />
+          <RainCloud x={0} z={2.5} t={t} />
+        </>
+      );
+      break;
+    case 6: {
+      sky = grey;
+      lights = <Lights dim />;
+      world = park;
+      const x = interpolate(t, [s, s + 1.6], [-8, 1.2], clamp);
+      const seated = t > s + 1.9;
+      cam = { pos: mix3(p, [0, 4.6, 19], [0.5, 4.4, 17]), look: [0.5, 5.4, 6] };
+      actors = seated ? (
+        <>
+          <Character {...miaSit} headTilt={0.3} mood="sad" />
+          <RainCloud x={1.2} z={5.9} y={7.4} t={t} />
+        </>
+      ) : (
+        <>
+          <Character look={MIA} t={t} pos={[x, 0, 7.6]} rotY={x < 1 ? Math.PI / 2 : 0} walk={x < 1.1} headTilt={0.25} mood="sad" />
+          <RainCloud x={x} z={7.6} t={t} />
+        </>
+      );
+      break;
+    }
+    case 7:
+      sky = grey;
+      lights = <Lights dim />;
+      world = park;
+      cam = { pos: mix3(p, [-4.2, 5.2, 17], [-3.8, 5.3, 16]), look: [-0.5, 5.6, 6] };
+      actors = (
+        <>
+          <Character look={ME} t={t} pos={[-3.2, 0, 10.5]} rotY={2.55} headTilt={0.1} mood="neutral" />
+          <Character {...miaSit} headTilt={0.3} mood="sad" />
+          <RainCloud x={1.2} z={5.9} y={7.4} t={t} />
+        </>
+      );
+      break;
+    case 8: {
+      sky = grey;
+      lights = <Lights dim />;
+      world = park;
+      const wp = interpolate(t, [s, at(8) + L[8].dur * 0.55], [0, 1], clamp);
+      const seated = t > at(8) + L[8].dur * 0.7;
+      const grow = interpolate(t, [at(8) + L[8].dur * 0.35, at(8) + L[8].dur * 0.8], [0, 1], ease);
+      cam = { pos: mix3(p, [0, 4.8, 18], [0, 4.8, 16]), look: [0, 5.8, 6] };
+      actors = (
+        <>
+          {seated ? (
+            <Character look={ME} t={t} pos={[-1.2, -0.1, 5.9]} sit headYaw={0.4} mood="neutral" />
           ) : (
-            leoWater
+            <Character look={ME} t={t} pos={[-3.2 + wp * 2.0, 0, 10.5 - wp * 2.9]} rotY={wp < 1 ? 2.53 : 0} walk={wp < 1} mood="neutral" />
           )}
-          <Splash p={(t - (F0 + 0.38)) / 0.9} x={7.8} z={2.8} />
-        </>
-      );
-      break;
-    case 7: {
-      world = <Lake t={t} />;
-      const sh = Math.sin(t * 47) * 0.09;
-      cam = { pos: [-0.4 + sh, 5 + Math.cos(t * 39) * 0.07, 11.2], look: [-1.6, 5.9, 3.4], fov: 60 };
-      actors = (
-        <>
-          <Character look={ME} t={t} pos={[-2.2, 0, 3.4]} rotY={0.35} mood="shout" armsUp talk {...myC} />
-          {leoWater}
+          <Character {...miaSit} headTilt={0.25} headYaw={grow > 0.5 ? -0.35 : 0} mood={grow > 0.6 ? "shock" : "sad"} />
+          <RainCloud x={1.2 - grow * 1.2} z={5.9} y={7.4 + grow * 0.6} t={t} scale={1 + grow * 0.6} radius={1.6 + grow * 0.6} />
         </>
       );
       break;
     }
-    case 8:
-      world = <Lake t={t} />;
-      cam = { pos: mix3(p, [-2, 6.2, 8], [-2.1, 6.2, 6.8]), look: [-2.2, 6.6, 3.4], fov: 58 };
+    case 9:
+    case 10: {
+      sky = grey;
+      lights = <Lights dim />;
+      world = park;
+      const miaTalk = k === 9 && t < end(9) - 0.6;
+      const meTalk = k === 10 && t < end(10);
+      cam = k === 9 ? { pos: mix3(p, [1.5, 5, 17.5], [1.2, 5.1, 16.5]), look: [0, 6.6, 6] } : { pos: mix3(p, [-1.8, 5, 17.5], [-1.4, 5.1, 16.5]), look: [0, 6.6, 6] };
       actors = (
         <>
-          <Character look={ME} t={t} pos={[-2.2, 0, 3.4]} rotY={0.1} mood="sad" headTilt={0.2} {...myC} />
-          {leoWater}
+          <Character look={ME} t={t} pos={[-1.2, -0.1, 5.9]} sit headYaw={0.45} talk={meTalk} mood={k === 10 ? "happy" : "neutral"} bubble={meTalk ? "Nobody should be sad alone." : undefined} />
+          <Character {...miaSit} headYaw={-0.45} talk={miaTalk} mood={k === 9 ? "shock" : t > end(10) - 0.5 ? "happy" : "neutral"} bubble={miaTalk ? "Why are you getting wet?" : undefined} />
+          <RainCloud x={0} z={5.9} y={8.9} t={t} scale={1.2} radius={2.3} />
         </>
       );
-      break;
-    case 9: {
-      world = <Lake t={t} />;
-      const up = interpolate(t, [s + 0.2, s + 1.6], [0, 1], ease);
-      cam = { pos: mix3(p, [3, 4.6, 14.5], [3.5, 4.4, 13]), look: [4.5, 3, 1] };
-      actors = (
-        <>
-          <Character look={DAD} t={t} pos={[2.4, 0, 0.4]} rotY={Math.PI / 2 - 0.2} armsForward pitch={up < 1 ? -0.12 : 0} counter="31,200" />
-          <Character look={PLAID} t={t} pos={[5.4, 0.47, -1]} rotY={Math.PI / 2 + 0.3} armsForward pitch={up < 1 ? -0.12 : 0} counter="18,940" />
-          <Character look={LEO} t={t} pos={[7.8 - up * 4.4, -4.15 + up * 4.15, 2.8]} rotY={-1.2 + up * 0.5} armsForward={up < 1} headTilt={up >= 1 ? 0.2 : 0} mood={up < 1 ? "shout" : "sad"} {...leoC} />
-          <Character look={ME} t={t} pos={[-1.2, 0, 3.4]} rotY={0.7} mood="shock" {...myC} />
-        </>
-      );
-      break;
-    }
-    case 10:
-      world = <Lake t={t} />;
-      cam = { pos: mix3(p, [5, 5.6, 11.5], [4.4, 5.6, 10.5]), look: [-0.4, 5.8, 3.2], fov: 58 };
-      actors = (
-        <>
-          <Character look={ME} t={t} pos={[-1, 0, 3.2]} rotY={0.95} mood="happy" talk={t > at(10) && t < end(10)} armsForward={t > end(10) + 0.3} bubble={t < end(10) + 0.4 ? "You're my best friend." : undefined} {...myC} />
-          <Character look={LEO} t={t} pos={[2.6 - interpolate(t, [end(10), end(10) + 0.5], [0, 1.2], clamp), 0, 3.2]} rotY={-1.1} walk={t > end(10) && t < end(10) + 0.5} armsForward={t > end(10) + 0.3} mood={t > end(10) ? "happy" : "shock"} {...leoC} />
-        </>
-      );
-      break;
-    case 11: {
-      sky.top = "#ff9b7a";
-      sky.bottom = "#ffe3a8";
-      sky.fog = "#ffe3a8";
-      lights = <Lights warm />;
-      const reveal = at(11) + L[11].dur * 0.75;
-      const pop = interpolate(t, [reveal, reveal + 0.2, reveal + 0.5], [1, 1.5, 1.15], clamp);
-      cam = { pos: mix3(p, [0.3, 5.3, 14], [0.1, 5.6, 12]), look: [0, 6.5, 7], fov: 58 };
-      actors = <Character look={ME} t={t} pos={[0, 0, 7]} mood={t > reveal ? "happy" : "neutral"} headTilt={t > reveal ? 0 : -0.15} jump={t > reveal + 0.15} counterScale={pop} {...myC} />;
       break;
     }
     default: {
-      sky.top = "#ff9b7a";
-      sky.bottom = "#ffe3a8";
-      sky.fog = "#ffe3a8";
+      sky = warm;
       lights = <Lights warm />;
-      cam = { pos: mix3(p, [2, 5, 15.5], [2, 4.8, 21]), look: [2, 5.2, 7] };
+      const bow = interpolate(t, [at(12) + L[12].dur * 0.35, at(12) + L[12].dur * 0.75], [0, 1], ease);
+      cam = k === 11 ? { pos: mix3(p, [0, 5, 21], [0, 5.4, 18.5]), look: [0, 7.2, 4] } : { pos: mix3(p, [0, 5.6, 18.5], [0, 5.8, 17]), look: [0, 7.6, 5] };
       actors = (
         <>
-          <Character look={ME} t={t} pos={[0, 0, 7]} rotY={0.3} headYaw={0.3} mood="happy" jump={t < at(12) + 1.2} counterScale={1.15} {...myC} />
-          <Character look={LEO} t={t} pos={[4, 0, 7]} rotY={-0.3} headYaw={-0.3} wave mood="happy" {...leoC} />
+          <Character look={ME} t={t} pos={[-1.9, 0, 6]} rotY={0.2} headTilt={-0.2} mood="happy" jump={k === 12 && bow > 0.5} />
+          <Character look={MIA} t={t} pos={[1.9, 0, 6]} rotY={-0.2} headTilt={-0.2} mood="happy" jump={k === 12 && bow > 0.5} phase={0.3} />
+          <RainCloud x={-1.9} z={6} t={t} dark={false} raining={false} scale={0.8} />
+          <RainCloud x={1.9} z={6} t={t} dark={false} raining={false} scale={0.8} />
+          <Rainbow x={0} y={8.2} z={6} size={1.55} p={bow} />
         </>
       );
     }
@@ -214,15 +225,13 @@ export const Story: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const t = frame / fps;
-  const red = t > at(7) - 0.1 && t < end(7) + 0.2 ? 0.25 + Math.max(0, Math.sin(t * 14)) * 0.2 : 0;
-  const fade = interpolate(t, [SHORT_TOTAL - 0.9, SHORT_TOTAL], [0, 1], clamp);
+  const fade = interpolate(t, [TOTAL - 0.9, TOTAL], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: "#9fd4ff" }}>
       <Audio src={staticFile("audio.wav")} />
       <ThreeCanvas width={width} height={height} shadows flat gl={{ antialias: true, preserveDrawingBuffer: true }}>
         <Scene t={t} />
       </ThreeCanvas>
-      <AbsoluteFill style={{ boxShadow: `inset 0 0 300px 80px rgba(255,0,0,${red})` }} />
       <Captions t={t} />
       <AbsoluteFill style={{ background: "black", opacity: fade }} />
     </AbsoluteFill>
