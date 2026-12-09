@@ -1,6 +1,6 @@
 # In This Town – daily Roblox-style story shorts
 
-Kit for making vertical (1080×1920, ~35–45 s) "In this town…" story shorts in a Roblox-like 3D look
+Kit for making vertical (1080×1920, ~85–100 s – owner's choice 2026-12-09) "In this town…" story shorts in a Roblox-like 3D look
 (Remotion + three.js), with Kokoro TTS narration, generated music/SFX and outlined captions.
 
 **Keep the approved style exactly – the "HQ" look of `examples/streetlights-part1.Story.tsx` (owner's choice,
@@ -62,11 +62,11 @@ Story rules (retention-first – these decide how many people watch to the end):
   "Part 1" in its title and status `part2_pending` in `stories.md`; a later run makes "Part 2" (same rule,
   same characters and looks, title "… Part 2") before starting new rules when one is pending
   (at most one Part 2 per day, the other video is a new rule).
-- **Variety (also required by YouTube's monetisation rules against repetitive/template content).** Rotate the
-  genre – heartfelt, mystery, light spooky (no gore), superpower, funny, rivalry/betrayal, sacrifice – and the
-  ending type – happy twist, bittersweet, shocking reveal, cliffhanger, funny punchline. Never use the same
-  genre or the same ending type as the previous two videos in `stories.md`, never repeat a rule, and give the
-  characters new names and looks (except recurring series characters).
+- **Variety (also required by YouTube's monetisation rules against repetitive/template content).** Everything is
+  comedy now, so rotate the KIND of comedy – absurd rule chaos, school chaos, family chaos, rivalry, superpower gone
+  wrong, "forbidden thing" – and the ending – funny punchline, wholesome twist, chaotic consequence. Never the same
+  kind + ending as the previous two videos in `stories.md`, never repeat a rule, and give the characters new names
+  and looks. Open Part 2s (series) are only made if the owner asks for them.
 - **Visual hook.** Shot 0 must show the most striking image of the rule right away (a close-up of the
   number above a head, the cloud appearing, the strange object) – never a calm establishing shot.
   Fast first cuts: lines 0–2 each get their own punchy camera move.
@@ -85,7 +85,16 @@ Story rules (retention-first – these decide how many people watch to the end):
   - Sound: `boom` (shock/punchline), `pop`/`boing` (comedy), `scratch` (freeze-frame/"wait what"), `riser` (tension
     build before a reveal, with `dur`), `sting` (dramatic twist), `ding` (idea/realisation).
   Narrator voice: **Liam** (`am_liam`, the default in make_audio.py – owner's choice). One voice only.
-- First person ("I"), 11–15 narration lines, total audio 35–45 s.
+- **Format (owner's choice 2026-12-09, "the length is perfect"): long-form like `examples/laugh-balloons.Story.tsx`
+  + `stories/laugh-balloons.json`.** First person ("I"), 34–40 narration lines, total audio 85–100 s, a new shot on
+  every line, 3–4 locations (town, school/home, one special place for the climax), a best friend / sibling and a crowd.
+  Structure: rule + 3 quick funny examples of the rule (0–12 s) → me and my friend, the friend's weakness (12–30 s)
+  → disaster that raises the stakes (30–50 s) → my plan, failing attempts with jokes (50–75 s) → the rule saves the
+  day in the most absurd way (75–88 s) → funny consequence + comment question (88–100 s).
+- **Genre (owner's wish 2026-12-09): FUNNY first.** Rules like "In this town, X is forbidden / X is illegal / every
+  time you X, Y happens" with an absurd, everyday twist (e.g. walking backwards is illegal, sneezing teleports you,
+  you can only say 100 words a day…). Every video is a comedy with real stakes in the middle; no sad or scary
+  endings. Pick the rule yourself, never repeat one from `stories.md`.
 - Family friendly (the audience is young): no gore, no on-screen death, no romance, nothing scary beyond mild suspense.
 - `emphasis`: the words that should appear in CAPS in captions.
 - `twist_line`: index of the line where the music turns from minor to major (the happy turn); leave it out for a sad, spooky or cliffhanger ending so the music stays tense.
@@ -102,7 +111,7 @@ This writes `public/audio.wav` and `src/timing.json` and prints every line's sta
 
 ## 2. Write the scenes → `src/Story.tsx`
 
-`src/Story.tsx` holds the latest approved story ("streetlights Part 1", also in `examples/streetlights-part1.Story.tsx` – the
+`src/Story.tsx` holds the latest approved story ("laugh-balloons", also in `examples/laugh-balloons.Story.tsx` – the reference for length, structure, Balloon/MouthBalloon/Snow/Lake/Classroom/Crowd set pieces; older: `examples/streetlights-part1.Story.tsx` – the
 reference for the look, the lights, the camera punch-in and the animation blends). Study it, then rewrite `src/Story.tsx`
 for the new story. (`examples/words-left.Story.tsx` and `examples/sad-rain-hq.Story.tsx` are older examples.) Keep the overall structure:
 - `Scene` picks shot `k` from the time `t` with `shotStart(i)` (one shot per narration line), sets
