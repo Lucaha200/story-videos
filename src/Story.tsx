@@ -324,8 +324,9 @@ const Scene: React.FC<{ t: number }> = ({ t }) => {
     }
     case 11: {
       world = "lake";
-      snow = 1;
-      cam = { pos: mix3(p, [0, 9, 30], [0, 7, 24]), look: [0, 3, -6], fov: 62 };
+      snow = 0.7;
+      cam = { pos: mix3(p, [0, 7, 22], [0, 6, 18]), look: [0, 3, -6], fov: 62 };
+      actors = <Character look={NOAH} t={t} pos={[3, 0, 6]} rotY={Math.PI} walk phase={0.4} />;
       break;
     }
     case 12: {
@@ -349,7 +350,7 @@ const Scene: React.FC<{ t: number }> = ({ t }) => {
         cam = { pos: mix3(p, [0, 5, 3], [0, 5.2, 4.5]), look: [0, 4.6, 12], fov: 58 };
         actors = <Crowd t={t} stare z={11} />;
       } else {
-        cam = { pos: [2.6, 2.4, -1], look: [0, 1.6, -6], fov: 58 };
+        cam = { pos: [3.4, 4.2, 1], look: [0, 3.2, -5.6], fov: 58 };
         sh = shake(t, crack, 0.3, 0.5);
         actors = (
           <>
@@ -423,7 +424,7 @@ const Scene: React.FC<{ t: number }> = ({ t }) => {
       const red = k === 28 || k === 29;
       const fc: V3 = [noahOnFloe[0], noahOnFloe[1] + 5.6, noahOnFloe[2]];
       cam = k === 24
-        ? { pos: [floe[0] + 3.5, 2.2, floe[2] + 4.5], look: [floe[0], 1, floe[2]], fov: 56 }
+        ? { pos: [floe[0] + 5, 4.5, floe[2] + 7], look: [floe[0], 2.6, floe[2]], fov: 56 }
         : { pos: mix3(p, [fc[0] + 0.4, fc[1], fc[2] + 5.2], [fc[0] + 0.3, fc[1], fc[2] + (red ? 3.6 : 4.4)]), look: fc, fov: 52 };
       if (k === 24) sh = shake(t, ev(13), 0.2, 0.4);
       if (red) sh = [Math.sin(t * 60) * 0.03 * lin(t, at(28), end(29)), 0];
@@ -443,7 +444,7 @@ const Scene: React.FC<{ t: number }> = ({ t }) => {
       const flap = 0.5 + Math.sin(t * 14) * 0.5;
       cam = k === 26
         ? { pos: mix3(p, [0.5, 4.8, 3.5], [0.4, 5, 5]), look: [0, 4.2, 10], fov: 56 }
-        : { pos: mix3(p, [-6, 6, 22], [-5, 6.5, 24]), look: [0, 3.5, 11], fov: 60 };
+        : { pos: mix3(p, [-12, 6, 7], [-13, 6.5, 9]), look: [0, 3.8, 12], fov: 60 };
       actors = (
         <>
           <Character look={ME} t={t} pos={[0, 0, 10]} rotY={Math.PI + Math.sin(t * 7) * 0.3} mood="happy" armsForward={flap} jump={t % 0.8 < 0.4} tilt={Math.sin(t * 7) * 0.15} />
@@ -461,7 +462,7 @@ const Scene: React.FC<{ t: number }> = ({ t }) => {
       const lift = k === 32 ? lin(t, s + 0.2, e, 0, 7) : 0;
       const P: V3 = [noahOnFloe[0], noahOnFloe[1] + lift, noahOnFloe[2]];
       const grown = lin(t, bt, bt + 1.2, 0.2, 5.5);
-      if (k === 30) cam = { pos: mix3(p, [P[0] + 0.3, 5.9, P[2] + 4], [P[0] + 0.2, 6, P[2] + 3.4]), look: [P[0], 5.8, P[2]], fov: 52 };
+      if (k === 30) cam = { pos: mix3(p, [P[0] + 0.4, 5.9, P[2] + 6], [P[0] + 0.3, 6, P[2] + 5]), look: [P[0], 5.6, P[2]], fov: 54 };
       else cam = { pos: mix3(p, [P[0] + 6, 6 + lift * 0.5, P[2] + 16], [P[0] + 5, 8 + lift * 0.7, P[2] + 19]), look: [P[0], 7 + lift, P[2]], fov: 62 };
       if (k === 30) sh = shake(t, ev(16), 0.25, 0.5);
       actors = (
@@ -543,7 +544,7 @@ const Scene: React.FC<{ t: number }> = ({ t }) => {
   return (
     <>
       <Background top={sky.top} bottom={sky.bottom} fog={sky.fog} />
-      {world === "lake" && <Fog color={SNOWSKY.fog} near={18} far={70 - snow * 25} />}
+      {world === "lake" && <Fog color={SNOWSKY.fog} near={22} far={90 - snow * 25} />}
       <CameraRig pos={[c[0] + hx, c[1] + hy, c[2]]} look={cam.look} fov={(cam.fov ?? 64) * punch} />
       <HQLights warm={world !== "lake"} dim={world === "lake"} />
       {world === "town" && <TownHQ t={t} sky />}
@@ -585,7 +586,6 @@ export const Story: React.FC = () => {
       <ImpactText t={t} at={ev(4)} text="OOF" />
       <FreezeLabel t={t} from={at(8) + 0.2} to={end(8)} text="Noah, every day for 3 years:" />
       <ImpactText t={t} at={ev(8)} text="CRACK" color="#e0f2fe" size={170} />
-      <ImpactText t={t} at={ev(11)} text="..." dur={0.8} />
       <FreezeLabel t={t} from={at(19) + 0.3} to={end(19)} text="Me, about to ruin my life:" />
       <ImpactText t={t} at={at(23) + 1.5} text="NOT ENOUGH" color="#ef4444" />
       <FreezeLabel t={t} from={at(26) + 0.4} to={end(26) + 0.2} text="Me, losing all dignity:" />
