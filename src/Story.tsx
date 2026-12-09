@@ -163,7 +163,7 @@ const Scene: React.FC<{ t: number }> = ({ t }) => {
       break;
     }
     case 9: {
-      cam = { pos: mix3(p, [8, 4.4, 4], [9, 4.6, 2]), look: [11, 4.5, -4], fov: 56 };
+      cam = { pos: mix3(p, [6.5, 5, 9], [7.5, 5, 7]), look: [12.4, 4, -4.4], fov: 56 };
       sh = shake(t, at(9), 0.2, 0.4);
       actors = (
         <>

@@ -28,6 +28,7 @@ export const ImpactText: React.FC<{
       <span
         style={{
           fontFamily: "'Archivo Black', 'DM Sans', sans-serif",
+          fontWeight: 900,
           fontSize: fs,
           lineHeight: 1,
           color,
