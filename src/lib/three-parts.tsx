@@ -190,7 +190,7 @@ const faceTex = (mood: Mood, blink: boolean, open: boolean) => {
 
 /* text sprites */
 const labelTex = (text: string, kind: "counter" | "bubble", color: string) => {
-  const font = kind === "counter" ? "800 64px 'DM Sans', 'Fira Sans'" : "700 58px 'DM Sans', 'Fira Sans'";
+  const font = kind === "counter" ? "800 64px 'DM Sans', 'Fira Sans', sans-serif" : "700 58px 'DM Sans', 'Fira Sans', sans-serif";
   const m = document.createElement("canvas").getContext("2d")!;
   m.font = font;
   const tw = Math.max(m.measureText(text).width, kind === "counter" ? 60 : 40);

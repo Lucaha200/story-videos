@@ -1,6 +1,7 @@
 /* Higher-quality set pieces (HQ look, approved direction 2026-12-08). */
 import * as THREE from "three";
 import React, { useMemo } from "react";
+import { asphalt, bricks, grass, rep, shingles, siding, tiles } from "./textures";
 
 const rnd = (s: number) => {
   const x = Math.sin(s * 127.1) * 43758.5453;
@@ -58,21 +59,21 @@ export const HouseHQ: React.FC<{ x: number; z: number; w?: number; h?: number; d
       {/* foundation */}
       <mesh position={[0, 0.25, 0]} receiveShadow castShadow>
         <boxGeometry args={[w + 0.4, 0.5, d + 0.4]} />
-        {mat("#bfbab0")}
+        <meshStandardMaterial map={rep(bricks(), w / 2.5, 0.25)} color="#c9c2b6" roughness={0.9} />
       </mesh>
       <mesh position={[0, h / 2 + 0.5, 0]} castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
-        {mat(wall, 0.9)}
+        <meshStandardMaterial map={rep(siding(), w / 3, h / 2.6)} color={wall} roughness={0.85} />
       </mesh>
       {/* gable fill */}
       <mesh geometry={gable} position={[0, h + 0.5, -d / 2]} castShadow>
-        {mat(wall, 0.9)}
+        <meshStandardMaterial map={rep(siding(), 1 / 3, 1 / 2.6)} color={wall} roughness={0.85} />
       </mesh>
       {/* roof planes */}
       {[-1, 1].map((sd) => (
         <mesh key={sd} position={[(sd * half) / 2, h + 0.5 + rh / 2 - 0.05, 0]} rotation={[0, 0, -sd * pitch]} castShadow receiveShadow>
           <boxGeometry args={[slope, 0.35, d + 1.4]} />
-          {mat(roof, 0.7)}
+          <meshStandardMaterial map={rep(shingles(), slope / 2.2, (d + 1.4) / 2.2)} color={roof} roughness={0.75} />
         </mesh>
       ))}
       {/* corner trims */}
@@ -140,7 +141,7 @@ export const HouseHQ: React.FC<{ x: number; z: number; w?: number; h?: number; d
       {/* chimney */}
       <mesh position={[w * 0.25, h + 0.5 + rh * 0.75, -d * 0.2]} castShadow>
         <boxGeometry args={[1.1, 2.6, 1.1]} />
-        {mat("#a0522d")}
+        <meshStandardMaterial map={rep(bricks(), 0.5, 1.3)} color="#b5603a" roughness={0.9} />
       </mesh>
     </group>
   );
@@ -227,20 +228,14 @@ export const StreetHQ: React.FC<{ z: number }> = ({ z }) => (
   <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, z]} receiveShadow>
       <planeGeometry args={[400, 7]} />
-      {mat("#6f747c", 0.95)}
+      <meshStandardMaterial map={rep(asphalt(), 400 / 9, 7 / 9)} color="#7b8088" roughness={0.95} />
     </mesh>
     {[-4.8, 4.8].map((o) => (
       <group key={o}>
         <mesh position={[0, 0.16, z + o]} receiveShadow castShadow>
           <boxGeometry args={[400, 0.32, 2.6]} />
-          {mat("#d3d5d9", 0.9)}
+          <meshStandardMaterial map={rep(tiles(), 400 / 2.6, 1)} color="#d8dadd" roughness={0.9} />
         </mesh>
-        {Array.from({ length: 60 }).map((_, i) => (
-          <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-150 + i * 5, 0.33, z + o]}>
-            <planeGeometry args={[0.06, 2.6]} />
-            <meshBasicMaterial color="#b8bbc1" />
-          </mesh>
-        ))}
       </group>
     ))}
     {Array.from({ length: 40 }).map((_, i) => (
@@ -282,7 +277,7 @@ export const TownHQ: React.FC<{ t?: number; sky?: boolean }> = ({ t = 0, sky = t
   <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[600, 600]} />
-      <meshStandardMaterial color="#3cd357" roughness={0.95} />
+      <meshStandardMaterial map={rep(grass(), 50, 50)} color="#44d860" roughness={0.95} />
     </mesh>
     {sky && <SkyDeco t={t} />}
     <StreetHQ z={0} />
