@@ -43,6 +43,30 @@ for c, l in zip(clips, timing):
     a = int(l["start"] * sr)
     voice_track[a:a + len(c)] += c[: n - a]
 
+# ---- lip sync: mouth openness per video frame (30 fps) from the voice track ----
+# level 0 closed, 1 small, 2 medium, 3 wide; "round" = O/U-like sound (energy mostly below ~1 kHz)
+FPS = 30
+hop = sr // FPS
+nf = int(np.ceil(n / hop))
+rms = np.zeros(nf); cen = np.zeros(nf)
+freqs = np.fft.rfftfreq(hop, 1 / sr)
+for f_ in range(nf):
+    seg = voice_track[f_ * hop: f_ * hop + hop]
+    if len(seg) < 8: continue
+    rms[f_] = np.sqrt(np.mean(seg ** 2))
+    spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), hop))
+    if spec.sum() > 1e-9: cen[f_] = (spec * freqs).sum() / spec.sum()
+ref = np.percentile(rms[rms > 1e-4], 98) if np.any(rms > 1e-4) else 1.0
+lvl = rms / max(ref, 1e-6)
+mouth = np.where(lvl < 0.12, 0, np.where(lvl < 0.40, 1, np.where(lvl < 0.72, 2, 3)))
+# no single-frame flicker: a frame between two equal neighbours takes their value
+for f_ in range(1, nf - 1):
+    if mouth[f_ - 1] == mouth[f_ + 1] and mouth[f_] != mouth[f_ - 1] and abs(int(mouth[f_]) - int(mouth[f_ - 1])) == 1:
+        mouth[f_] = mouth[f_ - 1]
+rnd_ = ((cen > 0) & (cen < 950) & (mouth >= 1)).astype(int)
+mouth_str = "".join(str(int(m)) for m in mouth)
+round_str = "".join(str(int(r)) for r in rnd_)
+
 music = np.zeros(n)
 def note(f, start, length, amp):
     a = int(start * sr); b = min(n, a + int(length * sr))
@@ -144,7 +168,7 @@ mix /= np.max(np.abs(mix)) * 1.08
 os.makedirs(os.path.join(root, "public"), exist_ok=True)
 sf.write(os.path.join(root, "public", "audio.wav"), mix.astype(np.float32), sr, subtype="PCM_16")
 events = {f"sfx{j}": round(ev_time(e), 3) for j, e in enumerate(story.get("sfx", [])) if "line" in e}
-json.dump({"lines": timing, "total": total, "events": events, "emphasis": story.get("emphasis", [])},
+json.dump({"lines": timing, "total": total, "events": events, "emphasis": story.get("emphasis", []), "mouth": mouth_str, "round": round_str},
           open(os.path.join(root, "src", "timing.json"), "w"), indent=1)
 print("total", total)
 for j, l in enumerate(timing): print(j, l["start"], l["dur"], l["text"])

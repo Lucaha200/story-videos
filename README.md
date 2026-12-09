@@ -14,6 +14,18 @@ and light handheld drift on every shot, a new camera angle per narration line, w
 Owner feedback: soft "feelings" topics (like the sad-rain cloud) did not work for him – prefer rules with real
 stakes, mystery, danger, strange powers or funny twists.
 
+## Faces & lip sync (owner's wish 2026-12-09: "not always the same face, more animation, lip sync must match")
+- Every `Look` can set `face`: `classic | dot | cute | chill | smirk | freckles` (default picks one from `seed`).
+  Give the main characters of a story DIFFERENT face styles.
+- Moods: `happy | laugh | sad | cry | angry | smug | shock | scared | shout | sleepy | neutral`. Change the mood
+  shot by shot with the story beat (laugh at a joke, smug before a plan, scared at the danger, cry when sad,
+  angry at the rival) – never one mood for a whole video.
+- Eyes wander, blink unevenly and the brows lift on loud syllables by themselves; pass `gaze` (-1/0/1) to make
+  a character look at someone.
+- Lip sync is automatic: make_audio.py stores the mouth openness of the narration per frame in timing.json, and
+  every character with `talk` moves its mouth exactly with the voice (closed in pauses, round on O/U sounds).
+  So set `talk` only on the character whose line is being spoken.
+
 ## PC render (owner's PC "lucapc", RX 7800 XT) – preferred when reachable
 If the Desktop Commander tools (mcp__remote-devices__Desktop_Commander__*) answer, render there: ~1 min instead of ~20.
 Push your commit, then on the PC: `C:\claud\sync.cmd <sha>` (copies src/scripts/story.json/package*.json and

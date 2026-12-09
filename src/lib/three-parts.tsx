@@ -2,6 +2,7 @@ import * as THREE from "three";
 import React, { useMemo } from "react";
 import { useThree } from "@react-three/fiber";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mouthAt } from "./timing";
 
 /* ---------- texture helpers ---------- */
 const canvasTex = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) => {
@@ -108,79 +109,157 @@ const shirtTex = (color: string, style: ShirtStyle, accent: string, skin = "#f5c
     }
   });
 
-type Mood = "happy" | "sad" | "neutral" | "shout" | "shock";
+export type Mood = "happy" | "sad" | "neutral" | "shout" | "shock" | "angry" | "smug" | "laugh" | "cry" | "scared" | "sleepy";
+/** Face designs (like different Roblox faces). Leave it out and every character gets one from its seed. */
+export type FaceStyle = "classic" | "dot" | "cute" | "chill" | "smirk" | "freckles";
+const FACE_STYLES: FaceStyle[] = ["classic", "dot", "cute", "chill", "smirk", "freckles"];
 const faceCache = new Map<string, THREE.Texture>();
-const faceTex = (mood: Mood, blink: boolean, open: boolean) => {
-  const key = `${mood}-${blink}-${open}`;
+type FaceArgs = { style: FaceStyle; mood: Mood; blink: boolean; level: number; round: boolean; gaze: number; brow: number };
+const faceTex = (a: FaceArgs) => {
+  const key = `${a.style}-${a.mood}-${a.blink}-${a.level}-${a.round}-${a.gaze}-${a.brow}`;
   const hit = faceCache.get(key);
   if (hit) return hit;
+  const { style, mood, blink, level, round, gaze, brow } = a;
   const tex = canvasTex(256, 256, (g) => {
     g.clearRect(0, 0, 256, 256);
     const ink = "#1a1a1a";
     g.fillStyle = ink;
     g.strokeStyle = ink;
     g.lineCap = "round";
-    const big = mood === "shock" || mood === "shout";
-    // eyebrows
-    g.lineWidth = 7;
-    g.beginPath();
-    if (mood === "sad") {
-      g.moveTo(72, 82); g.lineTo(106, 72); g.moveTo(184, 82); g.lineTo(150, 72);
-    } else if (mood === "shout") {
-      g.moveTo(72, 70); g.lineTo(106, 84); g.moveTo(184, 70); g.lineTo(150, 84);
-    } else if (mood === "shock") {
-      g.moveTo(74, 66); g.quadraticCurveTo(90, 56, 106, 64); g.moveTo(150, 64); g.quadraticCurveTo(166, 56, 182, 66);
-    } else {
-      g.moveTo(76, 80); g.quadraticCurveTo(90, 74, 104, 78); g.moveTo(152, 78); g.quadraticCurveTo(166, 74, 180, 80);
-    }
-    g.stroke();
-    // eyes
-    if (blink) {
-      g.lineWidth = 7;
+    g.lineJoin = "round";
+    const L = 92, R = 164, EY = 112; // eye centres
+    const gx = gaze * 6;
+    const lift = brow * 8 + (mood === "shock" || mood === "scared" ? 10 : 0);
+
+    // ---------- eyebrows ----------
+    g.lineWidth = style === "dot" ? 0 : 7;
+    if (style !== "dot") {
       g.beginPath();
-      g.moveTo(80, 114); g.quadraticCurveTo(92, 122, 104, 114);
-      g.moveTo(152, 114); g.quadraticCurveTo(164, 122, 176, 114);
+      if (mood === "angry" || mood === "shout") {
+        g.moveTo(70, 68); g.lineTo(108, 86); g.moveTo(186, 68); g.lineTo(148, 86);
+      } else if (mood === "sad" || mood === "cry" || mood === "scared") {
+        g.moveTo(72, 84 - lift * 0.5); g.lineTo(106, 70 - lift); g.moveTo(184, 84 - lift * 0.5); g.lineTo(150, 70 - lift);
+      } else if (mood === "smug" || style === "smirk") {
+        g.moveTo(74, 82); g.quadraticCurveTo(90, 78, 106, 80);
+        g.moveTo(150, 72 - lift); g.quadraticCurveTo(166, 58 - lift, 182, 68 - lift);
+      } else {
+        g.moveTo(74, 80 - lift); g.quadraticCurveTo(90, 72 - lift, 106, 78 - lift);
+        g.moveTo(150, 78 - lift); g.quadraticCurveTo(166, 72 - lift, 182, 80 - lift);
+      }
       g.stroke();
+    }
+
+    // ---------- eyes ----------
+    const closedArc = (x: number, up: boolean) => {
+      g.beginPath();
+      if (up) { g.moveTo(x - 13, EY + 6); g.quadraticCurveTo(x, EY - 12, x + 13, EY + 6); }
+      else { g.moveTo(x - 12, EY); g.quadraticCurveTo(x, EY + 9, x + 12, EY); }
+      g.stroke();
+    };
+    g.lineWidth = 7;
+    if (mood === "laugh") {
+      closedArc(L, true); closedArc(R, true);
+    } else if (blink) {
+      closedArc(L, false); closedArc(R, false);
+    } else if (mood === "shock" || mood === "scared") {
+      // big white eyes with tiny pupils
+      [L, R].forEach((x) => {
+        g.fillStyle = "white"; g.beginPath(); g.ellipse(x, EY, 19, 23, 0, 0, Math.PI * 2); g.fill();
+        g.lineWidth = 5; g.stroke();
+        g.fillStyle = ink; g.beginPath(); g.arc(x + gx * 0.8, EY + 2, 6, 0, Math.PI * 2); g.fill();
+      });
     } else {
-      const eh = big ? 46 : 36;
-      g.beginPath();
-      g.ellipse(92, 112, big ? 15 : 13, eh / 2, 0, 0, Math.PI * 2);
-      g.ellipse(164, 112, big ? 15 : 13, eh / 2, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "white";
-      g.beginPath();
-      g.arc(96, 103, 5, 0, Math.PI * 2);
-      g.arc(168, 103, 5, 0, Math.PI * 2);
-      g.fill();
+      const lid = mood === "sleepy" || mood === "smug" || style === "chill" ? 0.5 : mood === "angry" ? 0.3 : 0;
+      [L, R].forEach((x, i) => {
+        const cx = x + gx;
+        if (style === "dot") {
+          g.beginPath(); g.arc(cx, EY, 9, 0, Math.PI * 2); g.fill();
+        } else {
+          const rx = style === "cute" ? 17 : 13;
+          const ry = style === "cute" ? 22 : 18;
+          g.beginPath(); g.ellipse(cx, EY, rx, ry, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "white";
+          g.beginPath();
+          g.arc(cx + 4, EY - 8, style === "cute" ? 7 : 5, 0, Math.PI * 2);
+          if (style === "cute") g.arc(cx - 6, EY + 8, 3, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = ink;
+          if (style === "cute") {
+            g.lineWidth = 4; g.beginPath();
+            const s = i === 0 ? -1 : 1;
+            g.moveTo(x + s * 14, EY - 14); g.lineTo(x + s * 22, EY - 22);
+            g.moveTo(x + s * 17, EY - 6); g.lineTo(x + s * 26, EY - 10);
+            g.stroke(); g.lineWidth = 7;
+          }
+          if (lid > 0) {
+            // eyelid: skin-coloured cover is not possible on a decal, so draw a heavy lid line and clear above it
+            g.save(); g.globalCompositeOperation = "destination-out";
+            g.fillRect(x - 24, EY - 26, 48, 26 * lid + 4);
+            g.restore();
+            g.beginPath(); g.moveTo(x - 16, EY - 26 + 26 * lid + 4); g.lineTo(x + 16, EY - 26 + 26 * lid + 4); g.stroke();
+          }
+        }
+      });
+    }
+    // tears
+    if (mood === "cry") {
+      g.fillStyle = "rgba(80,170,255,0.85)";
+      [L, R].forEach((x) => { g.beginPath(); g.moveTo(x - 4, EY + 16); g.quadraticCurveTo(x - 10, EY + 70, x + 2, EY + 80); g.quadraticCurveTo(x + 8, EY + 60, x + 4, EY + 16); g.fill(); });
       g.fillStyle = ink;
     }
-    // cheeks
-    if (mood === "happy") {
-      g.fillStyle = "rgba(255,120,120,0.28)";
-      g.beginPath();
-      g.ellipse(66, 150, 16, 9, 0, 0, Math.PI * 2);
-      g.ellipse(190, 150, 16, 9, 0, 0, Math.PI * 2);
-      g.fill();
+    // cheeks / freckles
+    if (mood === "happy" || mood === "laugh" || style === "cute") {
+      g.fillStyle = "rgba(255,120,120,0.30)";
+      g.beginPath(); g.ellipse(64, 150, 16, 9, 0, 0, Math.PI * 2); g.ellipse(192, 150, 16, 9, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = ink;
     }
-    // mouth
+    if (style === "freckles") {
+      g.fillStyle = "rgba(140,80,40,0.6)";
+      [[60, 142], [70, 150], [56, 154], [196, 142], [186, 150], [200, 154]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); });
+      g.fillStyle = ink;
+    }
+    if (mood === "angry") {
+      // anger vein
+      g.strokeStyle = "#d63b3b"; g.lineWidth = 5; g.beginPath();
+      g.moveTo(196, 44); g.lineTo(206, 54); g.moveTo(214, 44); g.lineTo(204, 54); g.moveTo(196, 64); g.lineTo(206, 54); g.moveTo(214, 64); g.lineTo(204, 54);
+      g.stroke(); g.strokeStyle = ink;
+    }
+
+    // ---------- mouth ----------
+    const MY = 172;
+    const openMouth = (w: number, h: number, y = MY) => {
+      g.fillStyle = "#3a1414"; g.beginPath(); g.ellipse(128, y, w, h, 0, 0, Math.PI * 2); g.fill();
+      if (h > 9 && !round) { g.fillStyle = "white"; g.fillRect(128 - w * 0.6, y - h + 1, w * 1.2, Math.min(7, h * 0.3)); }
+      if (h > 7) { g.fillStyle = "#e0605a"; g.beginPath(); g.ellipse(128, y + h * 0.5, w * 0.55, h * 0.32, 0, 0, Math.PI * 2); g.fill(); }
+      g.lineWidth = 5; g.strokeStyle = ink; g.beginPath(); g.ellipse(128, y, w, h, 0, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = ink;
+    };
     g.lineWidth = 9;
-    if (mood === "shout" || mood === "shock" || open) {
-      const w = mood === "shout" ? 26 : mood === "shock" ? 14 : 17;
-      const h = mood === "shout" ? (open ? 30 : 22) : mood === "shock" ? 17 : 15;
-      const y = mood === "sad" ? 182 : 172;
-      g.beginPath();
-      g.ellipse(128, y, w, h, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#d9534f";
-      g.beginPath();
-      g.ellipse(128, y + h * 0.45, w * 0.55, h * 0.35, 0, 0, Math.PI * 2);
-      g.fill();
+    const boost = mood === "shout" || mood === "laugh" ? 1.35 : mood === "scared" ? 0.8 : 1;
+    if (level > 0) {
+      if (round) openMouth((7 + level * 3) * boost, (8 + level * 5) * boost);
+      else openMouth((14 + level * 6) * boost, (5 + level * 7) * boost);
+    } else if (mood === "laugh") {
+      // big "D" grin
+      g.fillStyle = "#3a1414"; g.beginPath(); g.moveTo(92, 160); g.lineTo(164, 160); g.quadraticCurveTo(160, 206, 128, 208); g.quadraticCurveTo(96, 206, 92, 160); g.fill();
+      g.fillStyle = "white"; g.fillRect(96, 160, 64, 8);
+      g.fillStyle = "#e0605a"; g.beginPath(); g.ellipse(128, 196, 18, 8, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = ink;
+    } else if (mood === "shout") {
+      openMouth(26, 20);
+    } else if (mood === "shock") {
+      openMouth(12, 16);
     } else {
       g.beginPath();
-      if (mood === "happy") g.arc(128, 146, 36, 0.2 * Math.PI, 0.8 * Math.PI);
-      if (mood === "sad") g.arc(128, 204, 30, 1.22 * Math.PI, 1.78 * Math.PI);
-      if (mood === "neutral") { g.moveTo(110, 172); g.lineTo(146, 172); }
+      if (mood === "happy") {
+        if (style === "dot") g.arc(128, 140, 40, 0.22 * Math.PI, 0.78 * Math.PI);
+        else if (style === "smirk") { g.moveTo(104, 172); g.quadraticCurveTo(136, 184, 156, 162); }
+        else g.arc(128, 146, 36, 0.2 * Math.PI, 0.8 * Math.PI);
+      } else if (mood === "smug") { g.moveTo(106, 174); g.quadraticCurveTo(140, 180, 156, 160); }
+      else if (mood === "sad" || mood === "cry") g.arc(128, 204, 30, 1.22 * Math.PI, 1.78 * Math.PI);
+      else if (mood === "angry") { g.moveTo(106, 182); g.quadraticCurveTo(128, 168, 150, 182); }
+      else if (mood === "scared") { g.moveTo(104, 176); for (let k = 0; k < 6; k++) g.lineTo(108 + k * 8, k % 2 ? 170 : 178); }
+      else if (mood === "sleepy") { g.moveTo(116, 174); g.lineTo(140, 174); }
+      else { g.moveTo(110, 172); g.lineTo(146, 172); }
       g.stroke();
     }
   });
@@ -294,6 +373,8 @@ export type Look = {
   /** accessories */
   acc?: ("cap" | "headphones" | "backpack" | "glasses")[];
   accColor?: string;
+  /** face design; default picks one from seed so characters look different */
+  face?: FaceStyle;
 };
 
 const Hair: React.FC<{ color: string; style: Look["hairStyle"]; seed: number }> = ({ color, style, seed }) => {
@@ -358,6 +439,8 @@ export type CharProps = {
   jump?: boolean;
   talk?: boolean;
   mood?: Mood;
+  /** where the eyes look: -1 left, 0 centre, 1 right (default: wanders on its own) */
+  gaze?: number;
   counter?: string;
   counterColor?: string;
   counterScale?: number;
@@ -373,7 +456,7 @@ export type CharProps = {
 
 export const Character: React.FC<CharProps> = ({
   look, pos, rotY = 0, t, walk, run, wave, armsUp, flail, armsForward, startle = 0, jump, talk, mood = "happy", counter, counterColor = "#ffd54a",
-  counterScale = 1, bubble, tilt = 0, pitch = 0, headTilt = 0, headYaw = 0, phase = 0, sit,
+  counterScale = 1, bubble, tilt = 0, pitch = 0, headTilt = 0, headYaw = 0, phase = 0, sit, gaze,
 }) => {
   const mats = useMemo(() => {
     const skin = new THREE.MeshStandardMaterial({ color: look.skin, roughness: 0.6 });
@@ -392,10 +475,22 @@ export const Character: React.FC<CharProps> = ({
   }, [look]);
 
   const tt = t + phase;
-  // blinking every ~3.2 s, talking mouth flaps
-  const blink = (tt + look.seed * 0.37) % 3.2 < 0.12;
-  const open = !!talk && Math.sin(tt * 22) > -0.1;
-  const face = faceTex(mood, blink, open);
+  // blinking at an uneven rhythm (double blinks now and then)
+  const bp = (tt + look.seed * 0.37) % 3.7;
+  const blink = bp < 0.11 || (look.seed % 3 === 0 && bp > 0.28 && bp < 0.37);
+  // lip sync from the narration audio (falls back to flapping without timing data)
+  let level = 0;
+  let roundM = false;
+  if (talk) {
+    const m = mouthAt(t);
+    if (m) { level = m.level; roundM = m.round; }
+    else level = Math.sin(tt * 22) > -0.1 ? 2 : 0;
+  }
+  // eyes wander a little when not told where to look
+  const gz = gaze ?? Math.max(-1, Math.min(1, Math.round(Math.sin(tt * 0.55 + look.seed * 1.7) * 1.25)));
+  const brow = talk && level >= 3 ? 1 : 0;
+  const style: FaceStyle = look.face ?? FACE_STYLES[look.seed % FACE_STYLES.length];
+  const face = faceTex({ style, mood, blink: blink && mood !== "laugh", level, round: roundM, gaze: gz, brow });
 
   const amt = (v: boolean | number | undefined) => (typeof v === "number" ? Math.max(0, Math.min(1, v)) : v ? 1 : 0);
   const mixA = (a: number, b: number, k: number) => a + (b - a) * k;
