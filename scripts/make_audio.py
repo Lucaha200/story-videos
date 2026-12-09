@@ -2,7 +2,8 @@
 
 usage: python3 -I scripts/make_audio.py story.json models/kokoro.onnx models/voices.bin
 writes: public/audio.wav and src/timing.json
-sfx types: splash, ticks (count), sparkle, whoosh, thud, bell, rain (dur, level)
+sfx types: splash, ticks (count), sparkle, whoosh, thud, bell, rain (dur, level),
+           boom (meme "vine boom"), pop, boing, scratch (record scratch), ding, riser (tension build, dur), sting (dramatic hit)
 """
 import json, sys, os
 import numpy as np
@@ -13,7 +14,7 @@ story_path, model, voices = sys.argv[1], sys.argv[2], sys.argv[3]
 root = os.path.dirname(os.path.abspath(story_path))
 story = json.load(open(story_path))
 k = Kokoro(model, voices)
-voice = story.get("voice", "am_michael")
+voice = story.get("voice", "am_liam")   # owner picked Liam on 2026-12-09
 
 # Pacing (viewer retention): narration is read a bit faster than normal and the pauses
 # between lines are short. A line may still ask for a longer dramatic pause with "pause": true.
@@ -102,6 +103,36 @@ for e in story.get("sfx", []):
         L = int(e.get("dur", 4) * sr); s = rng.normal(0, 1, L); s = np.convolve(s, np.ones(4) / 4, "same")
         env = np.minimum(1, np.arange(L) / (0.6 * sr)) * np.minimum(1, (L - np.arange(L)) / (0.8 * sr))
         put(st, s * env * e.get("level", 0.12))
+    elif e["type"] == "boom":          # deep meme boom for a shock/punchline
+        L = int(1.2 * sr); x2 = np.arange(L) / sr
+        f = 55 + 60 * np.exp(-x2 * 9)
+        sig = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-x2 * 3.2)
+        sig += rng.normal(0, 1, L) * np.exp(-x2 * 30) * 0.3
+        put(st, np.tanh(sig * 2.2) * 0.55)
+    elif e["type"] == "pop":
+        L = int(0.12 * sr); x2 = np.arange(L) / sr
+        put(st, np.sin(2 * np.pi * (900 - 4000 * x2) * x2) * np.exp(-x2 * 40) * 0.35)
+    elif e["type"] == "boing":
+        L = int(0.6 * sr); x2 = np.arange(L) / sr
+        f = 180 + 220 * np.sin(2 * np.pi * 9 * x2) * np.exp(-x2 * 4) + 120 * x2
+        put(st, np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-x2 * 4) * 0.3)
+    elif e["type"] == "scratch":       # record scratch, then the music dips
+        L = int(0.45 * sr); x2 = np.arange(L) / sr
+        n_ = rng.normal(0, 1, L); n_ = np.convolve(n_, np.ones(6) / 6, "same")
+        wob = 0.5 + 0.5 * np.sin(2 * np.pi * (6 + 20 * x2) * x2)
+        put(st, n_ * wob * np.exp(-x2 * 2) * 0.45)
+    elif e["type"] == "ding":
+        L = int(1.0 * sr); x2 = np.arange(L) / sr
+        put(st, (np.sin(2 * np.pi * 1318 * x2) + 0.4 * np.sin(2 * np.pi * 2637 * x2)) * np.exp(-x2 * 5) * 0.2)
+    elif e["type"] == "riser":         # tension build that ends at st + dur
+        d_ = e.get("dur", 2.0); L = int(d_ * sr); x2 = np.arange(L) / sr
+        f = 200 + 900 * (x2 / d_) ** 2
+        sig = np.sin(2 * np.pi * np.cumsum(f) / sr) * 0.12 + rng.normal(0, 1, L) * 0.05
+        put(st, sig * (x2 / d_) ** 1.5)
+    elif e["type"] == "sting":         # dramatic orchestral-ish hit
+        L = int(1.6 * sr); x2 = np.arange(L) / sr
+        sig = sum(np.sin(2 * np.pi * m(n_) * x2) for n_ in (45, 52, 57, 60, 64)) / 5
+        put(st, np.tanh(sig * 3) * np.exp(-x2 * 2.2) * 0.45)
     elif e["type"] == "sparkle":
         for kk, f in enumerate([1568, 2093, 2637, 3136]):
             L = int(0.6 * sr); x2 = np.arange(L) / sr

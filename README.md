@@ -61,13 +61,28 @@ Story rules (retention-first – these decide how many people watch to the end):
 - **Visual hook.** Shot 0 must show the most striking image of the rule right away (a close-up of the
   number above a head, the cloud appearing, the strange object) – never a calm establishing shot.
   Fast first cuts: lines 0–2 each get their own punchy camera move.
+- **Fun & excitement (owner's wish, 2026-12-09).** Every video needs at least TWO funny beats (an exaggerated
+  reaction, an ironic or self-aware narrator line, an absurd detail, slapstick, a "…anyway" understatement) and ONE big
+  shock/hype moment. At least one of the two daily videos is a comedy (funny rule, funny ending); the other can be
+  mystery/danger but still gets its two funny beats. Keep the narration punchy and witty – short sentences,
+  exaggeration, a joke line, characters' funny reactions. Use the tools in `src/lib/fx.tsx` on those beats
+  (2–4 per video, never more than one at a time):
+  - `ImpactText` – meme text slam ("NOPE", "BRUH", "WAIT WHAT?!", "RUN!!", "…oops", "PLOT TWIST") paired with a
+    `boom`, `pop` or `scratch` sfx at the same moment; size adapts to the text, keep it under ~12 characters.
+  - `FreezeLabel` + `freezeStyle(true)` on the canvas wrapper – freeze-frame gag ("Me:", "Max, 2 seconds later:"),
+    usually with a `scratch` sfx.
+  - `SpeedLines` for chases, sprints and big reveals (fade strength in/out), `shake(t, at)` added to the camera for
+    impacts, `ColorFlash` for a reveal/click (white), danger (red) or a joke beat (yellow).
+  - Sound: `boom` (shock/punchline), `pop`/`boing` (comedy), `scratch` (freeze-frame/"wait what"), `riser` (tension
+    build before a reveal, with `dur`), `sting` (dramatic twist), `ding` (idea/realisation).
+  Narrator voice: **Liam** (`am_liam`, the default in make_audio.py – owner's choice). One voice only.
 - First person ("I"), 11–15 narration lines, total audio 35–45 s.
 - Family friendly (the audience is young): no gore, no on-screen death, no romance, nothing scary beyond mild suspense.
 - `emphasis`: the words that should appear in CAPS in captions.
 - `twist_line`: index of the line where the music turns from minor to major (the happy turn); leave it out for a sad, spooky or cliffhanger ending so the music stays tense.
 - `hush_music: true` on a shouted line; `volume` up to 1.3 for shouting.
-- `sfx`: `splash | thud | whoosh | bell | ticks(count) | sparkle | rain(dur, level)`, each with `line` and `offset` (s) or `frac` (0–1 of the line). A soft whoosh is added on every cut automatically (`"cut_whoosh": false` turns it off).
-- `voice`: `am_michael` (default narrator). Others: `am_adam`, `am_puck`, `af_heart`, `af_bella`.
+- `sfx`: `splash | thud | whoosh | bell | ticks(count) | sparkle | rain(dur, level) | boom | pop | boing | scratch | ding | riser(dur) | sting`, each with `line` and `offset` (s) or `frac` (0–1 of the line). A soft whoosh is added on every cut automatically (`"cut_whoosh": false` turns it off).
+- `voice`: leave it out – the default is `am_liam` (owner's choice, one narrator voice for every video).
 - `title` (≤ 90 chars, include #roblox #story), `description` (with hashtags incl. #shorts), `tags`.
 
 Then:
