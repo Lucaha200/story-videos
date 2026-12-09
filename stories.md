@@ -12,6 +12,13 @@
    Call `createScheduledPost` with `draft: false`, `autoPublish: true`, providers `[{"network":"youtube"}]`,
    `media: [<raw url>]`, `text` = description, `publicationDate {dateTime, timezone:"Europe/Berlin"}` and
    `youtubeData: {title, type:"short", privacy:<see below>, tags, category:"FILM_ANIMATION", madeForKids:false, isAiGeneratedContent:false}`.
+   **TikTok too (since 2026-12-09, account "Roblox-Storys" connected in Metricool):** the same call posts to both –
+   providers `[{"network":"youtube"},{"network":"tiktok"}]` and add
+   `tiktokData: {title: <the YouTube title without hashtags>, privacyOption:"PUBLIC_TO_EVERYONE", disableComment:false,
+   disableDuet:false, disableStitch:false, autoAddMusic:false, commercialContentThirdParty:false, commercialContentOwnBrand:false, isAigc:true}`
+   (isAigc = TikTok's AI-generated-content label, required for our videos). The TikTok caption is `text`, so write
+   `text` for both: 1–2 short hook sentences + question + hashtags `#roblox #robloxstory #inthistown #fyp #funny #animation`
+   (no #shorts). If TikTok rejects the post, schedule YouTube alone and report the TikTok error.
    Metricool copies the file to its own storage, so the post keeps working.
 4. Times: video 1 at 17:00, video 2 at 17:20 Europe/Berlin on the day of the run. If a time has already passed,
    use the next free quarter hour.
