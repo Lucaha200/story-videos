@@ -1,59 +1,81 @@
 import React from "react";
-import { AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
+import { AbsoluteFill, interpolate, random, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Audio } from "@remotion/media";
-import { L, at, end, shotStart, TOTAL } from "./lib/timing";
+import { EVENTS, L, at, end, shotStart, TOTAL } from "./lib/timing";
 import { Captions } from "./lib/captions";
-import { Background, Bench, CameraRig, Character, Look, StreetLamp } from "./lib/three-parts";
-import { DarkNight, DuskLights, HQLights, TownHQ, TreeHQ, Vignette2D, gradeStyle } from "./lib/hq";
+import { Background, CameraRig, Character, Look } from "./lib/three-parts";
+import { HQLights, TownHQ, Vignette2D, gradeStyle } from "./lib/hq";
+import { ColorFlash, FreezeLabel, ImpactText, SpeedLines, freezeStyle, shake } from "./lib/fx";
 
-/* Story: "streetlights" Part 1 – be inside before the streetlights turn on. */
+/* Story: "lie-counter" – every lie puts a number over your head, at ten you explode into confetti. Comedy. */
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const ease = { ...clamp, easing: Easing.inOut(Easing.cubic) };
 type V3 = [number, number, number];
 const mix3 = (p: number, a: V3, b: V3): V3 => {
   const e = Easing.inOut(Easing.cubic)(Math.max(0, Math.min(1, p)));
   return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e];
 };
-const fade = (t: number, t0: number, d = 0.25) => interpolate(t, [t0, t0 + d], [0, 1], clamp);
+const ev = (i: number) => EVENTS[`sfx${i}`];
 
-const ME: Look = { skin: "#8d5524", shirt: "#34495e", shirtStyle: "plaid", accent: "#1abc9c", jeans: ["#1c2f55", "#4d6fa8"], hair: "#111111", hairStyle: "short", seed: 51, acc: ["backpack"], accColor: "#e74c3c" };
-const MAX: Look = { skin: "#f1c27d", shirt: "#ff8c1a", shirtStyle: "hoodie", accent: "#ffffff", jeans: ["#22314f", "#58709c"], hair: "#c0392b", hairStyle: "short", seed: 63, acc: ["cap"], accColor: "#2c3e50" };
-const MOM: Look = { skin: "#f1c27d", shirt: "#16a085", shirtStyle: "plain", accent: "#ffffff", jeans: ["#2b2b30", "#55555c"], hair: "#a0522d", hairStyle: "long", seed: 71, acc: ["glasses"] };
+const ME: Look = { skin: "#c68642", shirt: "#3b82f6", shirtStyle: "hoodie", accent: "#ffffff", jeans: ["#1c2f55", "#4d6fa8"], hair: "#2b1a10", hairStyle: "short", seed: 21, acc: ["headphones"], accColor: "#111111" };
+const LEO: Look = { skin: "#f1c27d", shirt: "#22c55e", shirtStyle: "plain", accent: "#ffffff", jeans: ["#22314f", "#58709c"], hair: "#e0a040", hairStyle: "short", seed: 33, acc: ["cap"], accColor: "#ef4444" };
+const MOM: Look = { skin: "#c68642", shirt: "#a855f7", shirtStyle: "plain", accent: "#ffffff", jeans: ["#2b2b30", "#55555c"], hair: "#2b1a10", hairStyle: "long", seed: 71, acc: ["glasses"] };
+const DAVE: Look = { skin: "#f1c27d", shirt: "#f97316", shirtStyle: "plaid", accent: "#ffd54a", jeans: ["#3a3a40", "#6a6a72"], hair: "#7a4a2a", hairStyle: "short", seed: 44 };
 
-/** a cap lying on the road – all that is left */
-const LostCap: React.FC<{ x: number; z: number }> = ({ x, z }) => (
-  <group position={[x, 0.05, z]} rotation={[0, 0.6, 0.25]}>
+/** confetti burst from a point, driven by time since t0 */
+const COLORS = ["#ff4d4d", "#ffd54a", "#4ade80", "#38bdf8", "#c084fc", "#fb923c", "#ffffff"];
+const Confetti: React.FC<{ t: number; t0: number; x: number; y: number; z: number; n?: number }> = ({ t, t0, x, y, z, n = 160 }) => {
+  const k = t - t0;
+  if (k < 0 || k > 3.5) return null;
+  return (
+    <group position={[x, y, z]}>
+      {Array.from({ length: n }).map((_, i) => {
+        const a = random(`ca${i}`) * Math.PI * 2;
+        const up = 4 + random(`cu${i}`) * 9;
+        const sp = 3 + random(`cs${i}`) * 7;
+        const drag = 1 - Math.exp(-k * 2.2);
+        const px = (Math.cos(a) * sp * drag) / 2.2;
+        const pz = (Math.sin(a) * sp * drag) / 2.2;
+        const py = (up * drag) / 2.2 - k * k * 1.6;
+        if (y + py < 0.05) return null;
+        return (
+          <mesh key={i} position={[px, py, pz]} rotation={[k * (3 + i % 5), k * (2 + i % 7), i]}>
+            <planeGeometry args={[0.32, 0.2]} />
+            <meshStandardMaterial color={COLORS[i % COLORS.length]} side={2} roughness={0.5} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
+
+/** a little game console with a crack, held / lying */
+const Console: React.FC<{ pos: V3; rotY?: number }> = ({ pos, rotY = 0 }) => (
+  <group position={pos} rotation={[0.2, rotY, 0.15]}>
     <mesh castShadow>
-      <sphereGeometry args={[0.72, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-      <meshStandardMaterial color="#2c3e50" roughness={0.5} />
+      <boxGeometry args={[1.5, 0.35, 1.1]} />
+      <meshStandardMaterial color="#f4f4f5" roughness={0.35} />
     </mesh>
-    <mesh position={[0, 0.02, 0.78]} castShadow>
-      <boxGeometry args={[1.1, 0.07, 0.65]} />
-      <meshStandardMaterial color="#2c3e50" roughness={0.5} />
+    <mesh position={[0, 0.18, 0]}>
+      <boxGeometry args={[1.5, 0.02, 0.08]} />
+      <meshStandardMaterial color="#111" />
+    </mesh>
+    <mesh position={[-0.2, 0.181, 0.2]} rotation={[0, 0.8, 0]}>
+      <boxGeometry args={[0.9, 0.02, 0.04]} />
+      <meshStandardMaterial color="#111" />
     </mesh>
   </group>
 );
 
-const LAMPS: [number, number][] = [[-20, 6.6], [12, 6.6], [-7, -5.6], [7, -5.6], [21, -5.6]];
-/** hero = the close-up lamp at x=0 on the near sidewalk (only in lamp shots, it would block the others) */
-const Lamps: React.FC<{ k: number; hero?: boolean }> = ({ k, hero }) => (
-  <>
-    {(hero ? [[0, 6.6] as [number, number], ...LAMPS] : LAMPS).map(([x, z]) => (
-      <StreetLamp key={`${x},${z}`} x={x} z={z} on={k} />
-    ))}
-  </>
+/** Leo is a kid: same rig, scaled down */
+const Kid: React.FC<React.ComponentProps<typeof Character>> = (props) => (
+  <group position={props.pos} scale={0.78}>
+    <Character {...props} pos={[0, 0, 0]} counterScale={(props.counterScale ?? 1) / 0.78} />
+  </group>
 );
-/** flickering switch-on: 0 before t0, flickers for 0.5 s, then 1 */
-const lampOn = (t: number, t0: number) => {
-  if (t < t0) return 0;
-  if (t > t0 + 0.5) return 1;
-  return Math.sin((t - t0) * 60) > 0 ? 1 : 0.15;
-};
 
-const NIGHT = { top: "#060a1c", bottom: "#1d2b52", fog: "#141c38" };
-const DUSK = { top: "#3b2a6b", bottom: "#ff9a5a", fog: "#c98a7a" };
-const MORNING = { top: "#ffb48a", bottom: "#ffe6b0", fog: "#ffe6b0" };
+const SKY = { top: "#4fa8ff", bottom: "#cfe9ff", fog: "#d8ecff" };
+const HOME: V3 = [14, 0.5, -8.5]; // pink house porch
 
 const Scene: React.FC<{ t: number }> = ({ t }) => {
   let k = 0;
@@ -61,176 +83,160 @@ const Scene: React.FC<{ t: number }> = ({ t }) => {
   const s = shotStart(k);
   const e = k + 1 < L.length ? shotStart(k + 1) : TOTAL;
   const p = (t - s) / (e - s);
-
-  let sky = NIGHT;
-  let lights: React.ReactNode = <DarkNight />;
-  let hero = false;
-  let world: React.ReactNode = <TownHQ t={t} sky={false} />;
-  let lamps = 1;
-  let cam: { pos: V3; look: V3; fov?: number } = { pos: [0, 5, 18], look: [0, 4, 4] };
-  let actors: React.ReactNode = null;
-  // punch-in on every cut: the shot starts slightly zoomed in and settles
   const punch = interpolate(t - s, [0, 0.3], [0.9, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
 
+  let cam: { pos: V3; look: V3; fov?: number } = { pos: [0, 5, 18], look: [0, 4, 4] };
+  let actors: React.ReactNode = null;
+  let sh: [number, number] = [0, 0];
+
   switch (k) {
-    case 0: {
-      // hook: the streetlight flickers on, close-up from below
-      sky = { top: "#151a3d", bottom: "#6a4a7a", fog: "#3a2f55" };
-      lights = <DuskLights k={0.3} />;
-      lamps = lampOn(t, at(0) + L[0].dur * 0.42);
-      hero = true;
-      cam = { pos: mix3(p, [2.2, 5.2, 11.5], [1.2, 6.2, 9.6]), look: [0, 8.1, 6.6], fov: 58 };
-      actors = <TreeHQ x={-5} z={2} seed={4} s={0.9} />;
+    case 0:
+    case 1: {
+      // Dave lies, number climbs, BOOM confetti
+      const boom = ev(2);
+      const n = t < ev(0) ? "7" : t < at(1) ? "8" : t < boom - 0.45 ? "9" : "10";
+      const gone = t > boom;
+      cam = k === 0
+        ? { pos: mix3(p, [-2, 5.4, 14], [-1.6, 5.8, 11.5]), look: [0, 5, 3], fov: 60 }
+        : { pos: mix3(p, [1.5, 5.6, 13], [1, 6, 15]), look: [0, 5.4, 3], fov: 60 };
+      sh = shake(t, boom, 0.3, 0.5);
+      const panic = k === 1 && t > boom - 0.7;
+      actors = (
+        <>
+          {!gone && (
+            <Character look={DAVE} t={t} pos={[0, 0, 3]} rotY={-0.15} mood={panic ? "shock" : "happy"} talk={k === 0}
+              flail={panic} counter={n} counterColor={n === "10" ? "#ff4d4d" : "#ffd54a"}
+              counterScale={n === "10" ? 1.5 + Math.sin(t * 40) * 0.15 : n === "9" ? 1.25 : 1.1} />
+          )}
+          <Confetti t={t} t0={boom} x={0} y={3.5} z={3} n={200} />
+        </>
+      );
       break;
     }
-    case 1:
-      cam = { pos: mix3(p, [-6, 1.8, 10], [-1.5, 1.6, 6.5]), look: [2, 0.6, 1] };
-      actors = <LostCap x={2} z={1} />;
-      break;
     case 2:
     case 3: {
-      sky = DUSK;
-      lights = <DuskLights />;
-      lamps = 0;
       const close = k === 3;
       cam = close
-        ? { pos: mix3(p, [2.4, 5.6, 12.5], [2.1, 5.8, 11.2]), look: [1.8, 6.3, 6], fov: 58 }
-        : { pos: mix3(p, [0, 4.6, 16], [0.2, 4.8, 14.5]), look: [0, 5.4, 6] };
+        ? { pos: mix3(p, [1.2, 3.6, 8.4], [1, 3.7, 7.4]), look: [0.2, 4.1, 3], fov: 56 }
+        : { pos: mix3(p, [3, 4.8, 15], [2.4, 4.6, 12.5]), look: [0, 3.8, 3] };
       actors = (
         <>
-          <Character look={MAX} t={t} pos={[1.8, 0, 6]} rotY={-0.35} headYaw={-0.25} mood="happy" talk={!close || t < at(3) + 1}
-            wave={close ? 0 : interpolate(t, [s + 0.6, s + 0.9, s + 1.8, s + 2.1], [0, 1, 1, 0], clamp)}
-            counter={close ? "⌚ 8:55" : undefined} counterColor="#ff6b6b" counterScale={close ? 1.3 : 1} />
-          <Character look={ME} t={t} pos={[-1.8, 0, 6.3]} rotY={0.35} headYaw={0.3} mood={close ? "shock" : "neutral"} startle={close ? fade(t, at(3) + 1.2, 0.4) : 0} />
+          <Kid look={LEO} t={t} pos={[0, 0, 3]} rotY={-0.1} mood="happy" wave={close ? 0 : interpolate(t - s, [0.3, 0.6, 1.4, 1.7], [0, 1, 1, 0], clamp)}
+            jump={!close && t - s > 1.2} counter="9" counterColor="#ff4d4d" counterScale={1.2} talk={false} />
+          {!close && <Character look={ME} t={t} pos={[-3.6, 0, 4]} rotY={0.5} headYaw={0.3} mood="neutral" />}
         </>
       );
       break;
     }
-    case 4: {
-      const dark = interpolate(t, [s, e], [0, 1], clamp);
-      sky = { top: "#2a1f55", bottom: dark > 0.5 ? "#ff6a3a" : "#ff9a5a", fog: "#b0705a" };
-      lights = <DuskLights k={1 - dark * 0.6} />;
-      lamps = 0;
-      world = (
-        <>
-          <TownHQ t={t} sky={false} />
-          <Bench x={0} z={6} />
-        </>
-      );
-      const lookUp = t > at(4) + L[4].dur * 0.55;
-      cam = { pos: mix3(p, [0, 4.6, 18], [0.4, 4.4, 15.5]), look: [0, 5.2, 6] };
-      actors = (
-        <>
-          <Character look={ME} t={t} pos={[-1.2, -0.1, 5.9]} sit headTilt={lookUp ? -0.35 : 0} headYaw={lookUp ? 0 : 0.4} mood={lookUp ? "shock" : "happy"} talk={!lookUp && t > s + 0.4} />
-          <Character look={MAX} t={t} pos={[1.2, -0.1, 5.9]} sit headTilt={lookUp ? -0.35 : 0} headYaw={lookUp ? 0 : -0.4} mood={lookUp ? "shock" : "happy"} />
-        </>
-      );
-      break;
-    }
-    case 5: {
-      // RUN – both sprint towards the camera, lamps start flickering
-      sky = { top: "#120f2e", bottom: "#6a3a5a", fog: "#3a2f55" };
-      lights = <DuskLights k={0.35} />;
-      lamps = Math.sin(t * 40) > 0.6 ? 0.35 : 0;
-      const z = interpolate(t, [s, e], [-2, 5], clamp);
-      const sh = Math.sin(t * 47) * 0.12;
-      cam = { pos: [0.4 + sh, 4.2 + Math.cos(t * 41) * 0.08, z + 11], look: [0, 3.8, z] };
-      actors = (
-        <>
-          <Character look={ME} t={t} pos={[-1.6, 0, z + 0.8]} run mood="shout" talk />
-          <Character look={MAX} t={t} pos={[1.8, 0, z - 1.2]} run phase={0.3} mood="shock" />
-        </>
-      );
-      break;
-    }
-    case 6: {
-      sky = { top: "#0d0f2a", bottom: "#3a2f5a", fog: "#2a2745" };
-      lights = <DuskLights k={0.25} />;
-      lamps = 0;
-      const meZ = interpolate(t, [s, s + 1.6], [-1, -8.9], clamp);
-      const inside = meZ < -8.7;
-      const maxZ = interpolate(t, [s, e], [4, -2], clamp);
-      cam = { pos: mix3(p, [-10.5, 5.2, 10], [-11, 5, 8.5]), look: [-13.5, 3.6, -6] };
-      actors = (
-        <>
-          {!inside && <Character look={ME} t={t} pos={[-14, 0, meZ]} rotY={Math.PI} run />}
-          {inside && <Character look={ME} t={t} pos={[-14, 0.5, -8.6]} rotY={0} mood="shout" armsUp={fade(t, s + 1.7, 0.3)} talk />}
-          <Character look={MAX} t={t} pos={[-6.5 + (maxZ - 4) * 0.7, 0, maxZ]} rotY={Math.PI + 0.6} run mood="shock" />
-        </>
-      );
-      break;
-    }
+    case 4:
+    case 5:
+    case 6:
     case 7: {
-      // click – the lights switch on hard
-      lamps = t > at(7) + L[7].dur * 0.6 ? 1 : 0;
-      hero = true;
-      lights = <DarkNight />;
-      sky = NIGHT;
-      cam = { pos: mix3(p, [1.4, 6.2, 10.2], [0.9, 6.8, 9.2]), look: [0, 8.1, 6.6], fov: 56 };
+      // the cookie interrogation at the porch
+      const momTalk = (k === 4 && t > s + 0.5) || k === 7;
+      const leoTalk = k === 6;
+      if (k === 4) cam = { pos: mix3(p, [21, 5.4, 4], [20, 5.2, 2.2]), look: [14, 4, -7] };
+      if (k === 5 || k === 6) cam = { pos: mix3(p, [16.6, 4.2, 1.2], [16.2, 4.1, 0.2]), look: [14.6, 3.9, -6], fov: 56 };
+      if (k === 7) cam = { pos: mix3(p, [13.2, 6.1, -3.2], [13.4, 6.1, -4]), look: [14, 6, -8.5], fov: 54 };
+      actors = (
+        <>
+          <Character look={MOM} t={t} pos={HOME} rotY={0} mood={k === 7 ? "neutral" : "happy"} talk={momTalk}
+            headTilt={k === 7 ? 0.15 : 0} pitch={k === 7 ? 0.06 : 0} />
+          <Kid look={LEO} t={t} pos={[14.4, 0, -5.6]} rotY={k === 4 ? Math.PI + 0.3 : 0.35} headYaw={0.2}
+            mood={k === 7 ? "shock" : "happy"} talk={leoTalk} counter="9" counterColor="#ff4d4d" counterScale={1.1}
+            startle={k === 7 ? interpolate(t, [ev(6), ev(6) + 0.4], [0, 1], clamp) : 0} />
+        </>
+      );
       break;
     }
     case 8: {
-      cam = { pos: mix3(p, [-11, 5.2, 4], [-9.5, 4.2, 7]), look: mix3(p, [-14, 5, -8.5], [-9, 0.6, 1]) };
+      // the number starts shaking
+      const kk = interpolate(t, [s, e], [0, 1], clamp);
+      const j = Math.sin(t * 70) * 0.06 * (0.3 + kk);
+      cam = { pos: mix3(p, [16.2, 4.4, 1.6], [15.6, 4.6, 0.4]), look: [14.4, 4.8, -5.6], fov: 56 };
+      sh = [Math.sin(t * 50) * 0.04 * kk, Math.cos(t * 47) * 0.04 * kk];
+      actors = (
+        <Kid look={LEO} t={t} pos={[14.4 + j, 0, -5.6]} rotY={0.35} headTilt={-0.25} mood="shock"
+          counter={kk < 0.45 ? "9" : kk < 0.8 ? "9.5" : "9.9"} counterColor="#ff2d2d" counterScale={1.1 + kk * 0.35 + Math.sin(t * 45) * 0.08 * kk} />
+      );
+      break;
+    }
+    case 9: {
+      cam = { pos: mix3(p, [8, 4.4, 4], [9, 4.6, 2]), look: [11, 4.5, -4], fov: 56 };
+      sh = shake(t, at(9), 0.2, 0.4);
       actors = (
         <>
-          <Character look={ME} t={t} pos={[-14, 0.5, -8.6]} rotY={0.2} mood="shock" headYaw={interpolate(p, [0, 1], [0, 0.5], clamp)} />
-          <LostCap x={-9} z={1} />
+          <Character look={ME} t={t} pos={[11, 0, -3.5]} rotY={0.6} mood="shout" talk armsUp />
+          <Kid look={LEO} t={t} pos={[14.4, 0, -5.6]} rotY={0.35} mood="shock" startle={interpolate(t, [at(9) + 0.3, at(9) + 0.8], [0, 1], clamp)}
+            counter="9.9" counterColor="#ff2d2d" counterScale={1.8 + Math.sin(t * 45) * 0.15} />
         </>
       );
       break;
     }
-    case 9:
-    case 10:
+    case 10: {
+      // Leo sprints down the street towards the camera, screaming the truth
+      const x = interpolate(t, [s, e], [10, -12], clamp);
+      cam = { pos: [x - 9, 3.8 + Math.cos(t * 41) * 0.06, 9], look: [x - 1, 3, 1.5], fov: 62 };
+      sh = [Math.sin(t * 47) * 0.08, 0];
+      actors = (
+        <Kid look={LEO} t={t} pos={[x, 0, 1.5]} rotY={-Math.PI / 2} run flail={0.6} mood="shout" talk
+          counter="9.9" counterColor="#ff2d2d" counterScale={1.6 + Math.sin(t * 45) * 0.12} />
+      );
+      break;
+    }
     case 11: {
-      sky = MORNING;
-      lights = <HQLights warm />;
-      lamps = 0;
-      world = <TownHQ t={t} sky />;
-      const knock = k === 9 && t > s + 0.8 ? 0.6 + Math.sin(t * 18) * 0.4 : 0;
-      if (k === 9) {
-        const z = interpolate(t, [s, s + 0.9], [-2, -6.6], clamp);
-        cam = { pos: mix3(p, [22, 5.6, 4], [21, 5.4, 2.5]), look: [14, 4.4, -7.5] };
-        actors = <Character look={ME} t={t} pos={[14, 0.5, z]} rotY={Math.PI} walk={t < s + 0.9} armsForward={knock} />;
-      } else if (k === 10) {
-        cam = { pos: mix3(p, [18.5, 6, 4], [17.6, 5.8, 2.5]), look: [14, 5.4, -8.4] };
-        actors = (
-          <>
-            <Character look={MOM} t={t} pos={[14, 0.5, -8.5]} rotY={0} mood="happy" talk={t > at(10) + 1.4} />
-            <Character look={ME} t={t} pos={[15.8, 0.5, -4.6]} rotY={Math.PI + 0.35} />
-          </>
-        );
-      } else {
-        cam = { pos: mix3(p, [14.4, 5.2, -0.8], [14.2, 5.3, -2]), look: [14, 6.3, -8.5], fov: 56 };
-        actors = <Character look={MOM} t={t} pos={[14, 0.5, -8.5]} rotY={0} mood="happy" headTilt={0.12} talk={t < end(11)} />;
-      }
+      const drop = ev(9);
+      const happy = t > ev(10);
+      cam = { pos: mix3(p, [-10, 4.4, 10], [-11, 4.6, 8.5]), look: [-12, 3.6, 1.5], fov: 58 };
+      actors = (
+        <Kid look={LEO} t={t} pos={[-12, 0, 1.5]} rotY={0.3} mood={happy ? "happy" : "shock"} jump={happy}
+          headTilt={t < drop ? -0.3 : 0}
+          counter={t < drop ? "9.9" : "8"} counterColor={t < drop ? "#ff2d2d" : "#4ade80"}
+          counterScale={t < drop ? 1.6 : interpolate(t, [drop, drop + 0.15, drop + 0.35], [2, 1.5, 1.2], clamp)} />
+      );
+      break;
+    }
+    case 12:
+    case 13: {
+      const lie = k === 13;
+      cam = lie
+        ? { pos: mix3(p, [-1.6, 5.6, 9], [-1.9, 5.6, 8]), look: [-2.6, 5.6, 3], fov: 54 }
+        : { pos: mix3(p, [3, 4.6, 14], [2.2, 4.6, 12]), look: [-0.6, 3.6, 3] };
+      actors = (
+        <>
+          <Character look={ME} t={t} pos={[-2.6, 0, 3]} rotY={lie ? 0.05 : 0.6} headYaw={lie ? 0 : 0.2} mood={lie ? "happy" : "shock"} talk={lie}
+            startle={!lie ? interpolate(t, [at(12) + 1.4, at(12) + 1.8], [0, 1], clamp) : 0} />
+          {!lie && (
+            <>
+              <Kid look={LEO} t={t} pos={[1.4, 0, 3]} rotY={-0.6} mood="happy" talk counter="0" counterColor="#4ade80" counterScale={1.1} />
+              <Console pos={[0.6, 2.2, 3.9]} rotY={-0.4} />
+            </>
+          )}
+        </>
+      );
       break;
     }
     default: {
-      // back to night: I stay outside – ends on the lamp, which loops into shot 0
-      sky = { top: "#151a3d", bottom: "#6a4a7a", fog: "#3a2f55" };
-      lights = <DuskLights k={0.3} />;
-      lamps = lampOn(t, end(12) - 0.3);
-      hero = true;
-      cam = { pos: mix3(p, [3, 4.4, 15], [2.2, 5.2, 11.5]), look: mix3(p, [1.2, 4.4, 5.6], [0, 8.1, 6.6]) };
+      // Ding. One. – my own counter pops up
+      const ding = ev(11);
+      cam = { pos: mix3(p, [-1.9, 5.8, 9], [-2.1, 6.4, 10.8]), look: [-2.6, 6.4, 3], fov: 56 };
+      sh = shake(t, ev(12), 0.12, 0.35);
       actors = (
-        <>
-          <Character look={ME} t={t} pos={[1.6, 0, 5.4]} rotY={-0.2} headTilt={-0.25} mood="neutral" />
-          <TreeHQ x={-5} z={2} seed={4} s={0.9} />
-        </>
+        <Character look={ME} t={t} pos={[-2.6, 0, 3]} rotY={0.05} mood={t > ding + 0.3 ? "shock" : "happy"}
+          headTilt={t > ding + 0.3 ? -0.3 : 0}
+          counter={t > ding ? "1" : undefined} counterColor="#ffd54a" counterScale={interpolate(t, [ding, ding + 0.12, ding + 0.3], [0.2, 1.8, 1.4], clamp)} />
       );
     }
   }
   const c = cam.pos;
-  // light handheld drift for life
-  const hx = Math.sin(t * 1.3) * 0.04;
-  const hy = Math.sin(t * 1.7 + 1) * 0.04;
+  const hx = Math.sin(t * 1.3) * 0.04 + sh[0];
+  const hy = Math.sin(t * 1.7 + 1) * 0.04 + sh[1];
   return (
     <>
-      <Background top={sky.top} bottom={sky.bottom} fog={sky.fog} />
+      <Background top={SKY.top} bottom={SKY.bottom} fog={SKY.fog} />
       <CameraRig pos={[c[0] + hx, c[1] + hy, c[2]]} look={cam.look} fov={(cam.fov ?? 64) * punch} />
-      {lights}
-      {world}
-      <Lamps k={lamps} hero={hero} />
+      <HQLights warm />
+      <TownHQ t={t} sky />
       {actors}
     </>
   );
@@ -240,25 +246,38 @@ export const Story: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const t = frame / fps;
-  const click = at(7) + L[7].dur * 0.6;
-  const flash = interpolate(t, [click, click + 0.05, click + 0.25], [0, 0.85, 0], clamp);
-  const red = t > at(5) - 0.05 && t < end(5) + 0.1 ? 0.25 + Math.max(0, Math.sin(t * 14)) * 0.2 : 0;
-  const part2 = interpolate(t, [end(12) - 0.4, end(12)], [0, 1], ease);
+  const freeze = t > ev(5) && t < end(5) + 0.1;
+  const lieFreeze = t > at(13) + 0.9 && t < end(13);
+  const run = interpolate(t, [at(9) + 0.2, at(9) + 0.5, end(10) - 0.2, end(10) + 0.1], [0, 1, 1, 0], clamp);
+  const danger = t > at(8) && t < end(10) ? 0.12 + Math.max(0, Math.sin(t * 14)) * 0.18 : 0;
+  const outro = interpolate(t, [end(14) + 0.2, end(14) + 0.5], [0, 1], clamp);
   return (
-    <AbsoluteFill style={{ background: "#060a1c" }}>
+    <AbsoluteFill style={{ background: "#cfe9ff" }}>
       <Audio src={staticFile("audio.wav")} />
-      <AbsoluteFill style={gradeStyle}>
+      <AbsoluteFill style={{ ...gradeStyle, ...freezeStyle(freeze || lieFreeze) }}>
         <ThreeCanvas width={width} height={height} shadows="soft" flat gl={{ antialias: true, preserveDrawingBuffer: true }}>
           <Scene t={t} />
         </ThreeCanvas>
       </AbsoluteFill>
       <Vignette2D />
-      <AbsoluteFill style={{ boxShadow: `inset 0 0 300px 80px rgba(255,0,0,${red})` }} />
-      <AbsoluteFill style={{ background: "#fff6d8", opacity: flash }} />
+      <AbsoluteFill style={{ boxShadow: `inset 0 0 300px 80px rgba(255,0,0,${danger})` }} />
+      <SpeedLines t={t} strength={run} />
+      <ColorFlash t={t} at={ev(2)} color="#fff6d8" peak={0.7} dur={0.25} />
+      <ColorFlash t={t} at={ev(9)} color="#bbf7d0" peak={0.5} />
+      <ColorFlash t={t} at={ev(6)} color="#ff3b3b" peak={0.35} />
+      <ImpactText t={t} at={ev(2)} text="BOOM" color="#ff4d4d" />
+      <ImpactText t={t} at={ev(4)} text="BRUH" />
+      <FreezeLabel t={t} from={ev(5)} to={end(5) + 0.1} text="Leo, about to ruin his life:" />
+      <ImpactText t={t} at={ev(6)} text="NO DOG?!" color="#ff4d4d" />
+      <ImpactText t={t} at={at(9) + 0.05} text="RUN!!" color="#ff4d4d" rotate={5} dur={0.9} />
+      <ImpactText t={t} at={ev(9)} text="-1" color="#4ade80" y={1000} />
+      <ImpactText t={t} at={at(12) + 1.4} text="MY CONSOLE?!" />
+      <FreezeLabel t={t} from={at(13) + 0.9} to={end(13)} text="Me, lying:" />
+      <ImpactText t={t} at={ev(12)} text="OH NO" color="#ffd54a" dur={1.2} />
       <Captions t={t} />
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 300, textAlign: "center", opacity: part2, scale: String(0.8 + part2 * 0.2) }}>
-        <span style={{ fontFamily: "'DM Sans', 'Fira Sans', sans-serif", fontWeight: 700, fontSize: 96, color: "#ffe14d", WebkitTextStroke: "10px #000", paintOrder: "stroke fill" }}>
-          Part 2? 👇
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 300, textAlign: "center", opacity: outro, scale: String(0.8 + outro * 0.2) }}>
+        <span style={{ fontFamily: "'DM Sans', 'Fira Sans', sans-serif", fontWeight: 700, fontSize: 84, color: "#ffe14d", WebkitTextStroke: "10px #000", paintOrder: "stroke fill" }}>
+          What's YOUR number? 👇
         </span>
       </div>
     </AbsoluteFill>

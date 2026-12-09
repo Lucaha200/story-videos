@@ -1,93 +1,112 @@
 {
  "lines": [
   {
-   "text": "In this town, when the streetlights turn on, you have to be inside.",
+   "text": "In this town, every lie you tell puts a number over your head.",
    "start": 0.1,
-   "dur": 3.861
+   "dur": 3.008
   },
   {
-   "text": "Because anyone still outside... just disappears.",
-   "start": 4.161,
+   "text": "Hit ten... and BOOM. Confetti. Gone.",
+   "start": 3.308,
+   "dur": 1.984
+  },
+  {
+   "text": "My little brother Leo? He's at nine.",
+   "start": 5.492,
+   "dur": 2.027
+  },
+  {
+   "text": "He's eight years old.",
+   "start": 7.869,
+   "dur": 1.365
+  },
+  {
+   "text": "This morning, Mom asked who ate the last cookie.",
+   "start": 9.434,
+   "dur": 2.432
+  },
+  {
+   "text": "Leo looked her dead in the eye and said...",
+   "start": 12.066,
+   "dur": 2.112
+  },
+  {
+   "text": "It was the dog.",
+   "start": 14.378,
+   "dur": 1.323
+  },
+  {
+   "text": "We don't have a dog.",
+   "start": 16.051,
+   "dur": 1.301
+  },
+  {
+   "text": "His number started shaking.",
+   "start": 17.552,
+   "dur": 1.728
+  },
+  {
+   "text": "RUN, LEO!",
+   "start": 19.48,
+   "dur": 1.045
+  },
+  {
+   "text": "He sprinted down the street screaming, I ate it! I ate the cookie!",
+   "start": 20.725,
    "dur": 3.179
   },
   {
-   "text": "My best friend Max never believed it.",
-   "start": 7.54,
-   "dur": 2.283
+   "text": "And the number dropped. Eight. The truth takes points off.",
+   "start": 24.104,
+   "dur": 2.731
   },
   {
-   "text": "Tonight, his watch stopped at eight fifty-five.",
-   "start": 10.023,
-   "dur": 2.795
+   "text": "Yesterday, he confessed he broke my console.",
+   "start": 27.035,
+   "dur": 2.496
   },
   {
-   "text": "We were still at the park when the sky turned orange.",
-   "start": 13.017,
-   "dur": 2.816
+   "text": "I smiled and said, it's totally fine.",
+   "start": 29.731,
+   "dur": 2.112
   },
   {
-   "text": "RUN, MAX!",
-   "start": 16.033,
-   "dur": 0.981
-  },
-  {
-   "text": "I made it to my door. He was right behind me.",
-   "start": 17.215,
-   "dur": 2.944
-  },
-  {
-   "text": "Then... click.",
-   "start": 20.659,
-   "dur": 1.216
-  },
-  {
-   "text": "I turned around. The street was empty.",
-   "start": 22.325,
-   "dur": 2.603
-  },
-  {
-   "text": "The next morning, I knocked on his door.",
-   "start": 25.127,
-   "dur": 2.347
-  },
-  {
-   "text": "His mom smiled at me and said...",
-   "start": 27.674,
-   "dur": 2.005
-  },
-  {
-   "text": "Who's Max?",
-   "start": 30.079,
-   "dur": 1.131
-  },
-  {
-   "text": "So tonight, I'm staying outside. When the streetlights turn on.",
-   "start": 31.41,
-   "dur": 3.819
+   "text": "Ding. One.",
+   "start": 32.243,
+   "dur": 1.067
   }
  ],
- "total": 37.23,
+ "total": 35.31,
  "events": {
-  "sfx0": 1.837,
-  "sfx1": 10.023,
-  "sfx2": 18.245,
-  "sfx3": 21.389,
-  "sfx4": 22.585,
-  "sfx5": 30.305
+  "sfx0": 2.356,
+  "sfx1": 3.308,
+  "sfx2": 4.141,
+  "sfx3": 4.498,
+  "sfx4": 8.688,
+  "sfx5": 13.65,
+  "sfx6": 16.962,
+  "sfx7": 17.552,
+  "sfx8": 19.689,
+  "sfx9": 25.06,
+  "sfx10": 26.152,
+  "sfx11": 32.35,
+  "sfx12": 32.99
  },
  "emphasis": [
-  "streetlights",
-  "inside",
-  "disappears",
-  "max",
-  "never",
-  "stopped",
-  "orange",
+  "lie",
+  "number",
+  "ten",
+  "boom",
+  "nine",
+  "eight",
+  "cookie",
+  "dog",
+  "shaking",
   "run",
-  "click",
-  "empty",
-  "who's",
-  "tonight",
-  "outside"
+  "ate",
+  "truth",
+  "console",
+  "fine",
+  "one"
  ]
 }
