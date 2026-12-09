@@ -14,6 +14,15 @@ and light handheld drift on every shot, a new camera angle per narration line, w
 Owner feedback: soft "feelings" topics (like the sad-rain cloud) did not work for him – prefer rules with real
 stakes, mystery, danger, strange powers or funny twists.
 
+## PC render (owner's PC "lucapc", RX 7800 XT) – preferred when reachable
+If the Desktop Commander tools (mcp__remote-devices__Desktop_Commander__*) answer, render there: ~1 min instead of ~20.
+Push your commit, then on the PC: `C:\claud\sync.cmd <sha>` (copies src/scripts/story.json/package*.json and
+`render/audio.wav` → public/audio.wav; commit the audio to `render/audio.wav` first), `npm.cmd ci` if package.json
+changed, then in C:\claud\story-videos:
+`npx.cmd remotion render Story out\<id>.mp4 --gl=angle --concurrency=8 --props=hq.json --crf=18 --log=error`.
+`hq.json` = `{"hq": true}` turns on `src/lib/post.tsx` (AO, bloom, SMAA, image-based light) – GPU only, never in the
+cloud (renders black under SwiftShader). Fetch the result with device_stage_files. Fonts are bundled (src/fonts).
+
 ## 0. Set up the workspace (fresh session)
 
 ```bash
