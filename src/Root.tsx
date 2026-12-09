@@ -1,7 +1,5 @@
 import { Composition } from "remotion";
-import { loadFont } from "@remotion/google-fonts/DMSans";
-
-loadFont("normal", { weights: ["700", "800"], subsets: ["latin"] });
+import "./lib/font";
 import { Story } from "./Story";
 import { TOTAL } from "./lib/timing";
 
