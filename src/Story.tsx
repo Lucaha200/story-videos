@@ -6,6 +6,7 @@ import { EVENTS, L, at, end, shotStart, TOTAL } from "./lib/timing";
 import { Captions } from "./lib/captions";
 import { Background, CameraRig, Character, Look } from "./lib/three-parts";
 import { HQLights, TownHQ, Vignette2D, gradeStyle } from "./lib/hq";
+import { HQ, Post } from "./lib/post";
 import { ColorFlash, FreezeLabel, ImpactText, SpeedLines, freezeStyle, shake } from "./lib/fx";
 
 /* Story: "lie-counter" – every lie puts a number over your head, at ten you explode into confetti. Comedy. */
@@ -257,6 +258,7 @@ export const Story: React.FC = () => {
       <AbsoluteFill style={{ ...gradeStyle, ...freezeStyle(freeze || lieFreeze) }}>
         <ThreeCanvas width={width} height={height} shadows="soft" flat gl={{ antialias: true, preserveDrawingBuffer: true }}>
           <Scene t={t} />
+          {HQ && <Post />}
         </ThreeCanvas>
       </AbsoluteFill>
       <Vignette2D />
