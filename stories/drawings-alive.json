@@ -1,0 +1,289 @@
+{
+  "id": "drawings-alive",
+  "title": "In this town, whatever you draw comes to life #roblox #story",
+  "description": "In this town, whatever you draw comes to life. I'm the worst artist in the world... and my stick figure dog just ran away 😳 What would YOU draw if it came to life? 👇 #roblox #robloxstory #inthistown #shorts #funny",
+  "tags": [
+    "roblox",
+    "roblox story",
+    "in this town",
+    "shorts",
+    "animation",
+    "funny",
+    "story",
+    "drawing"
+  ],
+  "emphasis": [
+    "draw",
+    "life",
+    "cake",
+    "puppy",
+    "mustache",
+    "magic",
+    "worst",
+    "potato",
+    "zara",
+    "wall",
+    "scribbles",
+    "ran",
+    "speed",
+    "banned",
+    "sunset",
+    "cage",
+    "one",
+    "bone",
+    "legs",
+    "road",
+    "loves",
+    "owner",
+    "stick",
+    "ugliest",
+    "saved",
+    "better",
+    "you"
+  ],
+  "twist_line": 29,
+  "lines": [
+    {
+      "text": "In this town, whatever you draw comes to life.",
+      "gap": 0.1
+    },
+    {
+      "text": "Draw a cake? Boom. A real cake."
+    },
+    {
+      "text": "Draw a puppy? Real puppy."
+    },
+    {
+      "text": "Draw a mustache on the mayor's poster? Now the mayor has a mustache."
+    },
+    {
+      "text": "So here, art class is basically magic school."
+    },
+    {
+      "text": "Problem is, I'm the worst artist in the world."
+    },
+    {
+      "text": "My cat came out looking like a potato with legs."
+    },
+    {
+      "text": "My best friend Zara? Best artist in school."
+    },
+    {
+      "text": "When she draws a bird, it sings."
+    },
+    {
+      "text": "My bird... walked. Straight into a wall."
+    },
+    {
+      "text": "Then came the big art show. The judge? The mayor."
+    },
+    {
+      "text": "Zara painted a butterfly so pretty, the crowd cried."
+    },
+    {
+      "text": "I drew a dog. A stick figure dog. I called him Scribbles."
+    },
+    {
+      "text": "Scribbles jumped off the paper, and licked the mayor's whole face..."
+    },
+    {
+      "text": "and RAN.",
+      "volume": 1.2
+    },
+    {
+      "text": "Oh, and I gave him speed lines. Big mistake."
+    },
+    {
+      "text": "Scribbles tore through town, stealing hot dogs, shoes, and the mayor's hat."
+    },
+    {
+      "text": "The mayor turned red. Catch that thing by sunset, or drawing is BANNED. For everyone.",
+      "volume": 1.2,
+      "hush_music": true
+    },
+    {
+      "text": "The whole town looked at me."
+    },
+    {
+      "text": "Plan A: Zara drew a giant cage. A perfect, beautiful cage."
+    },
+    {
+      "text": "But Scribbles is only one line thick. He walked right through the bars."
+    },
+    {
+      "text": "Plan B: I drew a bone, to lure him back."
+    },
+    {
+      "text": "My bone grew legs... and ran away too."
+    },
+    {
+      "text": "The sun was going down, and Scribbles ran straight for the busy road."
+    },
+    {
+      "text": "Zara yelled: Draw something he LOVES!",
+      "volume": 1.2
+    },
+    {
+      "text": "But what does a stick dog love?"
+    },
+    {
+      "text": "Then it hit me. Every dog loves its owner."
+    },
+    {
+      "text": "So I drew the worst drawing of my life."
+    },
+    {
+      "text": "Me. As a stick figure.",
+      "speed": 0.95
+    },
+    {
+      "text": "Stick me whistled."
+    },
+    {
+      "text": "Scribbles stopped, turned around, and jumped right into his arms."
+    },
+    {
+      "text": "The mayor said, that's the ugliest drawing that ever saved a town."
+    },
+    {
+      "text": "Drawing was saved, and Zara won the art show."
+    },
+    {
+      "text": "But stick me never went away."
+    },
+    {
+      "text": "Now he lives in my room, does my homework, and Mom says he's the better son."
+    },
+    {
+      "text": "What would YOU draw, if it came to life?"
+    }
+  ],
+  "sfx": [
+    {
+      "type": "sparkle",
+      "line": 0,
+      "frac": 0.55
+    },
+    {
+      "type": "pop",
+      "line": 1,
+      "frac": 0.5
+    },
+    {
+      "type": "boing",
+      "line": 2,
+      "frac": 0.55
+    },
+    {
+      "type": "pop",
+      "line": 3,
+      "frac": 0.8
+    },
+    {
+      "type": "ding",
+      "line": 4,
+      "frac": 0.55
+    },
+    {
+      "type": "boing",
+      "line": 6,
+      "frac": 0.75
+    },
+    {
+      "type": "thud",
+      "line": 9,
+      "frac": 0.8
+    },
+    {
+      "type": "bell",
+      "line": 10,
+      "frac": 0.15
+    },
+    {
+      "type": "sparkle",
+      "line": 11,
+      "frac": 0.5
+    },
+    {
+      "type": "scratch",
+      "line": 12,
+      "frac": 0.45
+    },
+    {
+      "type": "pop",
+      "line": 13,
+      "frac": 0.75
+    },
+    {
+      "type": "whoosh",
+      "line": 14,
+      "frac": 0.15
+    },
+    {
+      "type": "boom",
+      "line": 15,
+      "frac": 0.75
+    },
+    {
+      "type": "whoosh",
+      "line": 16,
+      "frac": 0.2
+    },
+    {
+      "type": "boom",
+      "line": 17,
+      "frac": 0.72
+    },
+    {
+      "type": "ding",
+      "line": 19,
+      "frac": 0.1
+    },
+    {
+      "type": "boing",
+      "line": 20,
+      "frac": 0.75
+    },
+    {
+      "type": "ding",
+      "line": 21,
+      "frac": 0.1
+    },
+    {
+      "type": "pop",
+      "line": 22,
+      "frac": 0.55
+    },
+    {
+      "type": "riser",
+      "line": 23,
+      "offset": 0,
+      "dur": 2.5
+    },
+    {
+      "type": "ding",
+      "line": 26,
+      "frac": 0.3
+    },
+    {
+      "type": "sparkle",
+      "line": 28,
+      "frac": 0.3
+    },
+    {
+      "type": "ding",
+      "line": 29,
+      "frac": 0.4
+    },
+    {
+      "type": "boom",
+      "line": 30,
+      "frac": 0.7
+    },
+    {
+      "type": "pop",
+      "line": 34,
+      "frac": 0.85
+    }
+  ]
+}
