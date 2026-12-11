@@ -1,0 +1,311 @@
+{
+  "id": "burp-thunder",
+  "title": "In this town, every burp is as loud as thunder #roblox #story",
+  "description": "In this town, every burp is as loud as thunder. My best friend Theo burped at the school concert... then a bear showed up at our camping trip 😳 What would YOU do with a thunder burp? 👇 #roblox #robloxstory #inthistown #shorts #funny",
+  "tags": [
+    "roblox",
+    "roblox story",
+    "in this town",
+    "shorts",
+    "animation",
+    "funny",
+    "story",
+    "burp"
+  ],
+  "emphasis": [
+    "burp",
+    "thunder",
+    "rattles",
+    "weather",
+    "weapon",
+    "theo",
+    "soda",
+    "singer",
+    "solo",
+    "front",
+    "breath",
+    "wig",
+    "tuba",
+    "ever",
+    "shower",
+    "camping",
+    "marshmallows",
+    "bear",
+    "big",
+    "pots",
+    "dancing",
+    "bigger",
+    "emergency",
+    "shook",
+    "nodded",
+    "gulp",
+    "loudest",
+    "leaf",
+    "fast",
+    "hero",
+    "alarm",
+    "gone",
+    "purpose",
+    "you"
+  ],
+  "twist_line": 31,
+  "lines": [
+    {
+      "text": "In this town, every burp is as loud as thunder.",
+      "gap": 0.1
+    },
+    {
+      "text": "One little burp at breakfast? Every window on the street rattles."
+    },
+    {
+      "text": "Grandpa burped in the library. Three people called the weather service."
+    },
+    {
+      "text": "So here, soda is basically a weapon."
+    },
+    {
+      "text": "My best friend Theo loves soda more than anything."
+    },
+    {
+      "text": "Breakfast, lunch and dinner. Soda, soda, soda."
+    },
+    {
+      "text": "He's also the best singer in our whole school."
+    },
+    {
+      "text": "So of course, he got the solo at the winter concert."
+    },
+    {
+      "text": "The whole town came. The principal sat in the front row."
+    },
+    {
+      "text": "Theo took a deep breath, and opened his mouth..."
+    },
+    {
+      "text": "and out came a thunder BURP.",
+      "volume": 1.25,
+      "hush_music": true
+    },
+    {
+      "text": "The curtains flew off. The principal's wig flew off."
+    },
+    {
+      "text": "The tuba player hid inside his tuba."
+    },
+    {
+      "text": "The principal stood up, bald and furious. No more soda. EVER!",
+      "volume": 1.2,
+      "hush_music": true
+    },
+    {
+      "text": "Theo was so sad, he stopped singing. Even in the shower."
+    },
+    {
+      "text": "Then came the school camping trip. With the principal."
+    },
+    {
+      "text": "Tents. Campfire. Marshmallows. Perfect."
+    },
+    {
+      "text": "Until something big stepped out of the trees."
+    },
+    {
+      "text": "A bear. A really, really big bear."
+    },
+    {
+      "text": "And it wanted our marshmallows."
+    },
+    {
+      "text": "Plan A: make loud noises! I banged two pots together."
+    },
+    {
+      "text": "The bear... started dancing."
+    },
+    {
+      "text": "Plan B: look bigger. I climbed onto Theo's shoulders."
+    },
+    {
+      "text": "The bear stood up. Now it was even bigger."
+    },
+    {
+      "text": "Then it walked straight toward Theo."
+    },
+    {
+      "text": "That's when I saw it. The teacher's emergency soda."
+    },
+    {
+      "text": "I shook it like crazy, and threw it to Theo."
+    },
+    {
+      "text": "Theo looked at the principal. The principal nodded."
+    },
+    {
+      "text": "Theo drank the whole bottle in one gulp."
+    },
+    {
+      "text": "And then came the loudest burp in history.",
+      "volume": 1.2
+    },
+    {
+      "text": "Every leaf fell off every tree."
+    },
+    {
+      "text": "The bear ran so fast, it forgot the marshmallows."
+    },
+    {
+      "text": "The principal stared. Then he said: Theo, you're a hero."
+    },
+    {
+      "text": "Now Theo has a new job: official town bear alarm."
+    },
+    {
+      "text": "And the soda ban? Gone. The principal buys it for him."
+    },
+    {
+      "text": "At the spring concert, Theo burped again. On purpose."
+    },
+    {
+      "text": "What would YOU do with a thunder burp?"
+    }
+  ],
+  "sfx": [
+    {
+      "type": "boom",
+      "line": 0,
+      "frac": 0.82
+    },
+    {
+      "type": "thud",
+      "line": 1,
+      "frac": 0.4
+    },
+    {
+      "type": "boom",
+      "line": 2,
+      "frac": 0.3
+    },
+    {
+      "type": "ding",
+      "line": 3,
+      "frac": 0.6
+    },
+    {
+      "type": "pop",
+      "line": 5,
+      "frac": 0.85
+    },
+    {
+      "type": "sparkle",
+      "line": 6,
+      "frac": 0.5
+    },
+    {
+      "type": "bell",
+      "line": 7,
+      "frac": 0.2
+    },
+    {
+      "type": "riser",
+      "line": 9,
+      "offset": 0,
+      "dur": 2.2
+    },
+    {
+      "type": "boom",
+      "line": 10,
+      "frac": 0.72
+    },
+    {
+      "type": "boing",
+      "line": 11,
+      "frac": 0.82
+    },
+    {
+      "type": "boing",
+      "line": 12,
+      "frac": 0.72
+    },
+    {
+      "type": "boom",
+      "line": 13,
+      "frac": 0.9
+    },
+    {
+      "type": "sparkle",
+      "line": 16,
+      "frac": 0.6
+    },
+    {
+      "type": "riser",
+      "line": 17,
+      "offset": 0,
+      "dur": 2.0
+    },
+    {
+      "type": "sting",
+      "line": 18,
+      "frac": 0.08
+    },
+    {
+      "type": "thud",
+      "line": 20,
+      "frac": 0.78
+    },
+    {
+      "type": "boing",
+      "line": 21,
+      "frac": 0.6
+    },
+    {
+      "type": "scratch",
+      "line": 23,
+      "frac": 0.55
+    },
+    {
+      "type": "riser",
+      "line": 24,
+      "offset": 0,
+      "dur": 2.0
+    },
+    {
+      "type": "ding",
+      "line": 25,
+      "frac": 0.6
+    },
+    {
+      "type": "whoosh",
+      "line": 26,
+      "frac": 0.75
+    },
+    {
+      "type": "pop",
+      "line": 28,
+      "frac": 0.85
+    },
+    {
+      "type": "boom",
+      "line": 29,
+      "frac": 0.75
+    },
+    {
+      "type": "whoosh",
+      "line": 31,
+      "frac": 0.3
+    },
+    {
+      "type": "ding",
+      "line": 33,
+      "frac": 0.6
+    },
+    {
+      "type": "pop",
+      "line": 34,
+      "frac": 0.6
+    },
+    {
+      "type": "boom",
+      "line": 35,
+      "frac": 0.62
+    }
+  ]
+}
