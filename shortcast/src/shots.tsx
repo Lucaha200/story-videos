@@ -75,7 +75,7 @@ const Tower: React.FC<{ at: [number, number, number]; h: number; w?: number; c?:
 const Fumes: React.FC<{ t: number; n?: number; spread?: number; y0?: number; amt?: number }> = ({ t, n = 10, spread = 6, y0 = 0.5, amt = 1 }) => {
   const m = toon('#a8c84a', null, { transparent: true, opacity: 0.45 * amt, emissive: '#6a8a1a', ei: 0.3 });
   return <>{Array.from({ length: n }, (_, i) => { const ph = (t * 0.35 + i * 0.37) % 1; const x = Math.sin(i * 12.9) * spread, z = Math.cos(i * 7.3) * spread * 0.6;
-    return <mesh key={i} position={[x + Math.sin(t * 1.5 + i) * 0.3, y0 + ph * 4, z]} scale={0.3 + ph * 0.9} material={m}><sphereGeometry args={[0.5, 10, 8]} /></mesh>; })}</>;
+    return <mesh key={i} position={[x + Math.sin(t * 1.5 + i) * 0.3, y0 + ph * 4, z]} scale={0.15 + ph * 0.55} material={m}><sphereGeometry args={[0.5, 10, 8]} /></mesh>; })}</>;
 };
 const Street: React.FC<{ t: number; seed?: number }> = ({ seed = 0 }) => <>
   <Ground kind="cobble" color="#8f857a" rep={80} />
@@ -92,12 +92,12 @@ const W: React.FC<{ t: number; keys: CamKey[]; mood?: Mood; glide?: number; post
 export const Hook: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(1), tw = cue(1, 'twice');
   const grow = kf(t, [[s, 1], [tw - 0.05, 2]], 0.35);
-  return <W t={t} keys={[key(s, shot([0.2, 1.9, 2.0], 3.6, 18, 6)), key(tw - 0.1, shot([-0.4, 2.6, 1.2], 6.4, 12, 10))]} glide={0.5}>
+  return <W t={t} keys={[key(s, shot([-0.3, 1.7, 1.4], 4.6, 14, 6)), key(tw - 0.1, shot([-0.5, 2.4, 1.0], 7.0, 10, 8))]} glide={0.5}>
     <Ground kind="grass" color="#6fae3f" /><Strip at={[0, 0, 0]} w={9} l={60} kind="gravel" color="#b3a58f" />
     {sky()}
-    <Pipe at={[-1.3, 0, -0.6]} r={1.05 * grow} len={14} />
-    <Person look={BAZ} pose={{ expr: t > tw ? 'smug' : 'calm', armF: kfArm(t, [[s, [20, 10]], [tw, [120, -5]]]), hold: 'cane', blink: blink(t, 1), squash: t > tw && t < tw + 0.25 ? 0.25 : 0 }} at={[1.3, 0, 1.4]} />
-    {t > tw && <Sign text="x2" at={[1.6, 3.3, 1.2]} w={0.9} h={0.6} s={pop(t, tw)} bg="#ffd23f" />}
+    <Pipe at={[-1.6, 0, -0.8]} r={1.0 * grow} len={14} />
+    <Person look={BAZ} pose={{ expr: t > tw ? 'smug' : 'calm', armF: kfArm(t, [[s, [20, 10]], [tw, [120, -5]]]), hold: 'cane', blink: blink(t, 1), squash: t > tw && t < tw + 0.25 ? 0.25 : 0 }} at={[0.8, 0, 1.5]} />
+    {t > tw && <Sign text="x2" at={[1.0, 3.3, 1.4]} w={0.9} h={0.6} s={pop(t, tw)} bg="#ffd23f" />}
   </W>;
 };
 
@@ -156,11 +156,11 @@ export const Crowd: React.FC<{ t: number }> = ({ t }) => {
 export const Double: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(6), th = cue(6, 'then'), db = cue(6, 'doubled');
   const r = kf(t, [[s, 0.6], [db - 0.05, 1.2]], 0.3);
-  return <W t={t} keys={[key(s, shot([0.2, 1.7, 1.6], 3.8, -15, 6)), key(th, shot([-0.6, 1.9, 1.0], 5.0, -8, 8))]} glide={0.5}>
+  return <W t={t} keys={[key(s, shot([-0.1, 1.6, 0.8], 4.4, -10, 6)), key(th, shot([-0.4, 1.9, 0.4], 5.6, -6, 8))]} glide={0.5}>
     <Ground kind="gravel" color="#b3a58f" />{sky()}
-    <Pipe at={[-1.2, 0, -0.5]} r={r} len={10} />
-    <Person look={BAZ} pose={{ expr: t > db ? 'smug' : 'calm', hold: 'paper', armF: kfArm(t, [[s, [70, 40]], [db, [140, 0]]]), blink: blink(t, 1), face: -1, jump: t > db && t < db + 0.4 ? Math.sin((t - db) / 0.4 * Math.PI) * 0.5 : 0 }} at={[0.9, 0, 1.2]} />
-    {t > db && <Sign text="DOUBLE!" at={[-1.2, 3.1, 0]} w={1.3} h={0.5} s={pop(t, db)} bg="#ffd23f" />}
+    <Pipe at={[-1.0, 0, -0.8]} r={r} len={10} />
+    <Person look={BAZ} pose={{ expr: t > db ? 'smug' : 'calm', hold: 'paper', armF: kfArm(t, [[s, [70, 40]], [db, [140, 0]]]), blink: blink(t, 1), face: -1, jump: t > db && t < db + 0.4 ? Math.sin((t - db) / 0.4 * Math.PI) * 0.5 : 0 }} at={[0.7, 0, 1.1]} />
+    {t > db && <Sign text="DOUBLE!" at={[-1.0, 3.1, 0]} w={1.3} h={0.5} s={pop(t, db)} bg="#ffd23f" />}
   </W>;
 };
 
@@ -177,7 +177,7 @@ export const Critic: React.FC<{ t: number }> = ({ t }) => {
 // 08 "He did it anyway. Hundreds of miles of tunnels, under the whole city."
 export const Tunnels: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(8), hu = cue(8, 'hundreds'), un = cue(8, 'under');
-  return <W t={t} mood={SEWER} keys={[key(s, shot([0, 1.6, 1.0], 3.6, 0, 4, 44)), key(hu - 0.1, shot([0, 1.6, -6], 3.4, 0, 2, 50)), key(un - 0.2, shot([0, 1.4, 0], 30, 0, 30, 40))]} glide={0.9}>
+  return <W t={t} mood={t < un - 0.3 ? SEWER : MOODS.golden} keys={[key(s, shot([0, 1.6, 1.0], 3.6, 0, 4, 44)), key(hu - 0.1, shot([0, 1.6, -6], 3.4, 0, 2, 50)), key(un - 0.2, shot([0, 1.4, 0], 30, 0, 30, 40))]} glide={0.9}>
     {t < un - 0.3 ? <>
       <Pipe at={[0, -0.6, 8]} r={2.6} len={60} inside />
       {[-6, -18, -30].map((z) => <pointLight key={z} position={[0, 3, z]} intensity={10} distance={14} color="#ffbf6b" />)}
