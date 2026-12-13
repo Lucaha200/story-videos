@@ -7,6 +7,8 @@ import { Look } from './engine/toon';
 import { blink, cue, kf, kfArm, pe, pop, ps, talking } from './engine/time';
 import { box, cyl, Ink, sph, toon, cone } from './engine/ink';
 import { paint } from './engine/paint';
+import { Bench, Boat, Cart, Plant, RoomWall, Skyline, Smoke, StreetClutter, Walkers, Works } from './sets';
+import { Barrel, Crate, Lantern } from './engine/props';
 
 // ---- the cast ---------------------------------------------------------------------------------------------------
 const BAZ: Look = { hat: 'top', hatColor: '#1d1b24', coat: 'jacket', coatColor: '#2d2f3d', trim: '#c9a64a', hair: 'side', hairColor: '#4a2f1c', beard: 'moustache', pants: '#3a3a48' };
@@ -78,12 +80,14 @@ const Fumes: React.FC<{ t: number; n?: number; spread?: number; y0?: number; amt
   return <>{Array.from({ length: n }, (_, i) => { const ph = (t * 0.35 + i * 0.37) % 1; const x = Math.sin(i * 12.9) * spread, z = z0 - Math.abs(Math.cos(i * 7.3)) * spread;
     return <mesh key={i} position={[x + Math.sin(t * 1.5 + i) * 0.3, y0 + ph * 4, z]} scale={0.12 + ph * 0.4} material={m}><sphereGeometry args={[0.5, 10, 8]} /></mesh>; })}</>;
 };
-const Street: React.FC<{ t: number; seed?: number }> = ({ seed = 0 }) => <>
+const Street: React.FC<{ t: number; seed?: number; lit?: number }> = ({ t, seed = 0, lit = 0.3 }) => <>
   <Ground kind="cobble" color="#8f857a" rep={80} />
   <Strip at={[0, 0, 0]} w={5} l={80} kind="cobble" color="#a39a92" />
   {[-1, 1].map((sd) => [0, 1, 2, 3, 4].map((i) => <House key={`${sd}${i}`} at={[sd * 6.2, 0, 6 - i * 5.2]} rot={-sd * Math.PI / 2} w={4.8} h={4.2 + ((i + seed) % 3) * 0.9} d={4.2}
     wall={['#d9c19a', '#c98f6a', '#e3d6b8', '#b8a48a'][(i + seed + (sd > 0 ? 2 : 0)) % 4]} roof={['#5a4a4a', '#7a4a3a', '#4a4a5a'][(i + seed) % 3]} kind={i % 2 ? 'bricks' : 'plaster'} seed={i + seed * 5 + (sd > 0 ? 11 : 0)} />))}
-  <Lamp at={[-2.6, 0, 1]} lit={0.3} /><Lamp at={[2.6, 0, -6]} lit={0.3} />
+  <StreetClutter lit={lit} />
+  <Skyline z={-30} />
+  <Smoke t={t} at={[-5, 6.5, -4]} /><Smoke t={t + 1.3} at={[6.5, 7.2, -9]} /><Smoke t={t + 2.1} at={[-6, 7, -14]} />
 </>;
 const sky = () => <><Cloud at={[-24, 26, -80]} s={24} seed={1} /><Cloud at={[26, 30, -95]} s={28} seed={2} /><Cloud at={[2, 36, -120]} s={30} seed={3} /></>;
 const W: React.FC<{ t: number; keys: CamKey[]; mood?: Mood; glide?: number; post?: any; children: React.ReactNode }> = ({ t, keys, mood = MOODS.day, glide = 0.8, post, children }) =>
@@ -95,7 +99,8 @@ export const Hook: React.FC<{ t: number }> = ({ t }) => {
   const grow = kf(t, [[s, 1], [tw - 0.05, 2]], 0.35);
   return <W t={t} keys={[key(s, shot([-0.3, 1.7, 1.4], 4.6, 14, 6)), key(tw - 0.1, shot([-0.5, 2.4, 1.0], 7.0, 10, 8))]} glide={0.5}>
     <Ground kind="grass" color="#6fae3f" /><Strip at={[0, 0, 0]} w={9} l={60} kind="gravel" color="#b3a58f" />
-    {sky()}
+    {sky()}<Works t={t} /><Skyline z={-34} /><Smoke t={t} at={[-8, 8, -36]} /><Smoke t={t + 1} at={[9, 9, -40]} />
+    <Walkers t={t} n={3} x={[2.5, 5]} z={[-3, -9]} />
     <Pipe at={[-1.6, 0, -0.8]} r={1.0 * grow} len={14} />
     <Person look={BAZ} pose={{ expr: t > tw ? 'smug' : 'calm', armF: kfArm(t, [[s, [20, 10]], [tw, [120, -5]]]), hold: 'cane', blink: blink(t, 1), squash: t > tw && t < tw + 0.25 ? 0.25 : 0 }} at={[0.8, 0, 1.5]} />
     {t > tw && <Sign text="x2" at={[1.0, 3.3, 1.4]} w={0.9} h={0.6} s={pop(t, tw)} bg="#ffd23f" />}
@@ -107,7 +112,7 @@ export const Stink: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(2), sm = cue(2, 'smelled'), st = cue(2, 'stink');
   const m = mixMood(MOODS.golden, STINK, Math.min(1, Math.max(0, (t - sm) / 0.8)));
   return <W t={t} mood={m} keys={[key(s, shot([0, 2.5, -2], 10, 0, 14)), key(sm, shot([0, 1.7, 0.6], 4.2, -6, 6)), key(st - 0.15, shot([0.2, 2.1, 0.4], 5.2, 8, 10))]} glide={0.7}>
-    <Street t={t} /><Fumes t={t} n={16} amt={Math.min(1, Math.max(0, (t - sm) / 0.6))} />
+    <Street t={t} /><Walkers t={t} n={4} z={[-4, -14]} /><Fumes t={t} n={16} amt={Math.min(1, Math.max(0, (t - sm) / 0.6))} />
     {[P1, P2, P3].map((l, i) => <Person key={i} look={l} pose={{ expr: t > sm ? 'disgust' : 'calm', green: t > sm + 0.2 ? 0.55 : 0, armF: kfArm(t, [[s, [10, 10]], [sm + i * 0.1, [95, 120]]]), blink: blink(t, i), face: i === 1 ? -1 : 1, lean: t > sm ? 8 : 0 }}
       at={[-1.3 + i * 1.3, 0, 0.2 - (i % 2) * 0.7]} />)}
     {t > st && <Sign text="THE GREAT STINK 1858" at={[0.2, 2.75, 0.9]} w={2.4} h={0.5} s={pop(t, st)} bg="#e7d39a" />}
@@ -124,6 +129,11 @@ export const River: React.FC<{ t: number }> = ({ t }) => {
     <Ground kind="cobble" color="#9a8f84" at={[0, 0, 105]} size={200} />
     <Ink geo={box(60, 0.8, 0.4)} mat={toon('#8a7a6a', paint('bricks', { base: '#8a7a6a', rep: [30, 1] }))} position={[0, -0.2, 5.1]} />
     <Fumes t={t} n={10} spread={8} y0={-0.4} z0={-6} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -80]} material={toon('#9a8f84', paint('cobble', { base: '#9a8f84', rep: [60, 8] }))}><planeGeometry args={[300, 30]} /></mesh>
+    <Ink geo={box(300, 1, 0.5)} mat={toon('#8a7a6a', paint('bricks', { base: '#8a7a6a', rep: [100, 1] }))} position={[0, -0.3, -65]} />
+    <Skyline z={-74} />
+    <Boat t={t} at={[-9, -0.6, -22]} rot={0.3} /><Boat t={t + 1} at={[11, -0.6, -40]} rot={-0.2} s={1.3} /><Boat t={t + 2} at={[-20, -0.6, -48]} s={1.2} />
+    {[-6, -2, 2, 6].map((x) => <Lamp key={x} at={[x * 1.5, 0, 6.5]} lit={0.2} />)}
     {t > to - 0.3 && <Toilet at={[0, -0.7, -10]} s={pop(t, to - 0.2) * 4} />}
     {[P4, P3].map((l, i) => <Person key={i} look={l} pose={{ expr: t > pe_ ? 'sick' : 'disgust', green: t > pe_ ? 0.9 : 0.3, sweat: t > ch ? 1 : 0, blink: blink(t, i + 3), face: i ? -1 : 1, armF: [30, 90], lean: t > ch ? 12 : 0 }} at={[-0.7 + i * 1.5, 0, 6.2 - i * 0.5]} />)}
   </W>;
@@ -134,7 +144,8 @@ export const Office: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(4), jb = cue(4, 'joseph'), sy = cue(4, 'sewer');
   return <W t={t} mood={MOODS.inside} keys={[key(s, shot([0, 1.6, -0.6], 4.4, 0, 10)), key(jb - 0.1, shot([0, 1.8, -0.8], 2.6, -12, 4)), key(sy - 0.2, shot([0, 1.2, 0], 3.4, 0, 40))]} glide={0.6} post={{ aperture: 0.04 }}>
     <Ground kind="planks" color="#9a6a3a" rep={30} />
-    <mesh position={[0, 3, -3]} material={toon('#6a8a6a', paint('plaster', { base: '#6a8a6a' }))}><planeGeometry args={[30, 8]} /></mesh>
+    <RoomWall z={-3} /><Plant at={[-2.4, 0, -2.2]} /><Plant at={[2.5, 0, -2.3]} s={0.8} /><Lantern at={[0.9, 1.06, 0.3]} s={0.6} />
+    <Ink geo={box(0.6, 0.35, 0.4)} mat={toon('#7a4a2a')} position={[-0.9, 1.24, 0.2]} />
     <Table at={[0, 0, 0]} w={2.6} d={1.3} />
     <Sign text="SEWER PLAN" at={[0, 1.08, 0.1]} w={1.4} h={0.8} tilt={-Math.PI / 2} bg="#e9dfc2" />
     <Person look={BAZ} pose={{ expr: t > jb ? 'happy' : 'calm', armF: kfArm(t, [[s, [60, 40]], [jb, [150, -10]], [sy, [70, 40]]]), hold: 'paper', blink: blink(t, 1), look: 0.3 }} at={[0, 0, -0.9]} />
@@ -146,7 +157,7 @@ export const Office: React.FC<{ t: number }> = ({ t }) => {
 export const Crowd: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(5), cr = cue(5, 'crowded'), po = cue(5, 'poop');
   return <W t={t} keys={[key(s, shot([0, 2.2, -2], 9, 0, 14)), key(po - 0.15, shot([0.6, 1.5, 1.8], 3.4, 12, 6))]} glide={0.6}>
-    <Street t={t} seed={3} />{sky()}
+    <Street t={t} seed={3} />{sky()}<Walkers t={t} n={5} z={[-7, -16]} />
     {CROWD.map((l, i) => { const at = cr - 0.2 + i * 0.05; return t > at ? <Person key={i} look={l} pose={{ expr: t > po + 0.2 ? 'shock' : 'calm', blink: blink(t, i), face: i % 2 ? 1 : -1, squash: Math.max(0, 0.3 - (t - at) * 1.5) }}
       at={[-2 + (i % 4) * 1.3, 0, -1.5 - Math.floor(i / 4) * 1.6]} h={2.0} /> : null; })}
     {t > po - 0.1 && <Poop at={[0.4, 0, 1.6]} s={pop(t, po - 0.1) * 1.1} />}
@@ -158,7 +169,8 @@ export const Double: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(6), th = cue(6, 'then'), db = cue(6, 'doubled');
   const r = kf(t, [[s, 0.6], [db - 0.05, 1.2]], 0.3);
   return <W t={t} keys={[key(s, shot([-0.2, 1.6, 0.5], 4.6, 0, 6)), key(th, shot([-0.3, 1.9, 0.3], 5.8, 0, 8))]} glide={0.5}>
-    <Ground kind="gravel" color="#b3a58f" />{sky()}
+    <Ground kind="grass" color="#6fae3f" /><Strip at={[0, 0, 0]} w={9} l={60} kind="gravel" color="#b3a58f" />{sky()}<Works t={t} /><Skyline z={-34} />
+    <Person look={W1} pose={{ expr: 'shock', blink: blink(t, 6), armF: [20, 60], hold: 'none' }} at={[-3.0, 0, -1.2]} h={2.0} />
     <Pipe at={[-1.0, 0, -0.8]} r={r} len={10} />
     <Person look={BAZ} pose={{ expr: t > db ? 'smug' : 'calm', hold: 'paper', armF: kfArm(t, [[s, [70, 40]], [db, [140, 0]]]), blink: blink(t, 1), face: -1, jump: t > db && t < db + 0.4 ? Math.sin((t - db) / 0.4 * Math.PI) * 0.5 : 0 }} at={[0.7, 0, 1.1]} />
     {t > db && <Sign text="DOUBLE!" at={[-1.0, 3.1, 0]} w={1.3} h={0.5} s={pop(t, db)} bg="#ffd23f" />}
@@ -170,7 +182,7 @@ export const Critic: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(7), wa = cue(7, 'waste');
   return <W t={t} mood={MOODS.inside} keys={[key(s, shot([0.2, 1.85, 0], 2.5, 10, 4)), key(wa - 0.1, shot([0.2, 1.75, 0], 2.0, -6, 2))]} glide={0.4} post={{ aperture: 0.05 }}>
     <Ground kind="planks" color="#7a4a2a" rep={30} />
-    <mesh position={[0, 3, -2.5]} material={toon('#8a2f3a', paint('cloth', { base: '#8a2f3a' }))}><planeGeometry args={[30, 8]} /></mesh>
+    <RoomWall z={-2.5} color="#8a2f3a" />
     <Person look={LORD} pose={{ expr: t > wa ? 'angry' : 'shock', talk: talking(t, [7]), armF: kfArm(t, [[s, [40, 30]], [wa, [130, 20]]], 0.2), armB: [30, 60], blink: blink(t, 4), squash: t < s + 0.2 ? 0.3 : 0 }} at={[0.2, 0, 0]} />
   </W>;
 };
@@ -182,6 +194,9 @@ export const Tunnels: React.FC<{ t: number }> = ({ t }) => {
     {t < un - 0.3 ? <>
       <Pipe at={[0, -0.6, 8]} r={2.6} len={60} inside />
       {[-6, -18, -30].map((z) => <pointLight key={z} position={[0, 3, z]} intensity={10} distance={14} color="#ffbf6b" />)}
+      {[-3, -9, -15, -21, -27].map((z, i) => <Lantern key={z} at={[i % 2 ? 1.9 : -1.9, 1.6, z]} s={0.7} />)}
+      <Barrel at={[-1.6, -0.2, -5]} s={0.8} /><Crate at={[1.7, -0.15, -7]} size={0.6} /><Barrel at={[1.6, -0.2, -13]} s={0.8} />
+      <Person look={W1} pose={{ expr: 'happy', armF: kfArm(t, [[s, [150, 0]], [s + 0.5, [110, 20]], [s + 1, [150, 0]], [s + 1.5, [110, 20]]]), blink: blink(t, 8), face: -1 }} at={[-1.4, -0.35, -15]} />
       <Person look={W1} pose={{ expr: 'happy', walk: (t - s) * 2.2, step: 1, blink: blink(t, 6) }} at={[-0.9, -0.45, -9 + (t - s) * 0.9]} />
       <Person look={W2} pose={{ expr: 'calm', hold: 'cane', walk: (t - s) * 2.2 + 1, step: 1, blink: blink(t, 7) }} at={[0.9, -0.45, -10.5 + (t - s) * 0.9]} />
       <Person look={BAZ} pose={{ expr: 'smug', blink: blink(t, 1), hold: 'paper', armF: [70, 40] }} at={[0, -0.6, 0.2]} />
@@ -217,6 +232,7 @@ export const Flood: React.FC<{ t: number }> = ({ t }) => {
     <Pipe at={[2.2, 0, -1]} r={0.5} len={6} rot={-0.6} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, lvl, 0]} geometry={new THREE.PlaneGeometry(60, 60)} material={toon('#7a5a26', water)} />
     {[P2, P1].map((l, i) => <Person key={i} look={l} pose={{ expr: t > ov ? 'scared' : 'shock', sweat: 1, armF: [150, 20], armB: [150, 20], blink: blink(t, i), jump: t > ov ? Math.abs(Math.sin(t * 6 + i)) * 0.3 : 0 }} at={[-0.7 + i * 1.3, 0, 1.4 - i * 0.6]} />)}
+    {[[-2, -3], [2.5, -6], [-1, -9]].map(([x, z], i) => <Barrel key={i} at={[x + Math.sin(t + i) * 0.2, lvl - 0.6 + Math.sin(t * 2 + i) * 0.05, z]} s={0.8} />)}
     {t > ni && <Sign text="1960s" at={[0, 3.3, 1]} w={1.2} h={0.5} s={pop(t, ni)} bg="#ff6b4a" />}
   </W>;
 };
@@ -227,7 +243,10 @@ export const Today: React.FC<{ t: number }> = ({ t }) => {
   return <W t={t} mood={MOODS.golden} keys={[key(s, shot([0, 1.4, 0.6], 3.2, 0, 8)), key(fl - 0.1, shot([0, 1.1, 0.8], 2.6, 15, 10)), key(tu - 0.1, shot([2.2, 1.75, -0.4], 2.6, -10, 4))]} glide={0.6}>
     <Ground kind="grass" color="#6fae3f" />{sky()}
     <Tree at={[-4, 0, -3]} seed={2} /><Tree at={[4.5, 0, -4]} seed={3} />
-    <Tower at={[-9, 0, -16]} h={20} /><Tower at={[8, 0, -18]} h={26} c="#a8a8b8" />
+    <Tower at={[-9, 0, -16]} h={20} /><Tower at={[8, 0, -18]} h={26} c="#a8a8b8" /><Tower at={[-16, 0, -26]} h={30} c="#b8a898" /><Tower at={[18, 0, -28]} h={24} />
+    <Skyline z={-40} dome={false} /><Bench at={[-2.6, 0, -1.5]} /><Bench at={[3.4, 0, -2.5]} rot={-0.4} />
+    <Tree at={[-6, 0, -6]} seed={7} /><Tree at={[6.5, 0, -7]} seed={8} /><Tree at={[-1.5, 0, -10]} seed={9} />
+    <Walkers t={t} n={4} x={[-4, 4]} z={[-4, -9]} />
     <Toilet at={[0.6, 0, 0.8]} s={1} lid={fl < t ? 1.4 : 0} />
     <Person look={P4} pose={{ expr: t > fl ? 'happy' : 'calm', armF: kfArm(t, [[s, [10, 10]], [fl - 0.1, [60, 0]]]), blink: blink(t, 3), face: 1 }} at={[-0.4, 0, 0.9]} />
     {t > lo && <Person look={BAZ} pose={{ expr: 'wink', blink: 0, hold: 'cane', armF: [110, -10] }} at={[2.2, 0, -0.4]} />}
