@@ -181,8 +181,8 @@ export const Tunnels: React.FC<{ t: number }> = ({ t }) => {
     {t < un - 0.3 ? <>
       <Pipe at={[0, -0.6, 8]} r={2.6} len={60} inside />
       {[-6, -18, -30].map((z) => <pointLight key={z} position={[0, 3, z]} intensity={10} distance={14} color="#ffbf6b" />)}
-      <Person look={W1} pose={{ expr: 'happy', walk: (t - s) * 2.2, step: 1, blink: blink(t, 6), face: -1 }} at={[-0.9, -0.6 + 0.25, -1 - (t - s) * 0.8]} />
-      <Person look={W2} pose={{ expr: 'calm', hold: 'cane', walk: (t - s) * 2.2 + 1, step: 1, blink: blink(t, 7) }} at={[0.9, -0.6 + 0.25, -2.5 - (t - s) * 0.8]} />
+      <Person look={W1} pose={{ expr: 'happy', walk: (t - s) * 2.2, step: 1, blink: blink(t, 6) }} at={[-0.9, -0.35, -9 + (t - s) * 0.9]} />
+      <Person look={W2} pose={{ expr: 'calm', hold: 'cane', walk: (t - s) * 2.2 + 1, step: 1, blink: blink(t, 7) }} at={[0.9, -0.35, -10.5 + (t - s) * 0.9]} />
       <Person look={BAZ} pose={{ expr: 'smug', blink: blink(t, 1), hold: 'paper', armF: [70, 40] }} at={[0, -0.6 + 0.3, 0.2]} />
     </> : <>
       <Ground kind="flat" color="#6a4a32" />
@@ -224,13 +224,12 @@ export const Flood: React.FC<{ t: number }> = ({ t }) => {
 // 11 "Instead, London still flushes into his tunnels today."
 export const Today: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(11), lo = cue(11, 'london'), fl = cue(11, 'flushes'), tu = cue(11, 'tunnels');
-  return <W t={t} mood={MOODS.golden} keys={[key(s, shot([0, 1.4, 0.6], 3.2, 0, 8)), key(fl - 0.1, shot([0, 1.1, 0.8], 2.6, 15, 10)), key(tu - 0.1, shot([0, 2.2, 0], 9, 0, 6, 42))]} glide={0.6}>
+  return <W t={t} mood={MOODS.golden} keys={[key(s, shot([0, 1.4, 0.6], 3.2, 0, 8)), key(fl - 0.1, shot([0, 1.1, 0.8], 2.6, 15, 10)), key(tu - 0.1, shot([2.2, 1.75, -0.4], 2.6, -10, 4))]} glide={0.6}>
     <Ground kind="grass" color="#6fae3f" />{sky()}
     <Tree at={[-4, 0, -3]} seed={2} /><Tree at={[4.5, 0, -4]} seed={3} />
     <Tower at={[-9, 0, -16]} h={20} /><Tower at={[8, 0, -18]} h={26} c="#a8a8b8" />
     <Toilet at={[0.6, 0, 0.8]} s={1} lid={fl < t ? 1.4 : 0} />
     <Person look={P4} pose={{ expr: t > fl ? 'happy' : 'calm', armF: kfArm(t, [[s, [10, 10]], [fl - 0.1, [60, 0]]]), blink: blink(t, 3), face: 1 }} at={[-0.4, 0, 0.9]} />
-    {t > tu - 0.15 && <Pipe at={[0, -2.6, 3]} r={2.4} len={30} />}
     {t > lo && <Person look={BAZ} pose={{ expr: 'wink', blink: 0, hold: 'cane', armF: [110, -10] }} at={[2.2, 0, -0.4]} />}
   </W>;
 };
