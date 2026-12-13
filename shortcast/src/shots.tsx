@@ -124,7 +124,7 @@ export const River: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(3), to = cue(3, 'toilet'), ch = cue(3, 'cholera'), pe_ = cue(3, 'people');
   const m = t > pe_ - 0.1 ? mixMood(STINK, MOODS.storm, Math.min(1, (t - pe_ + 0.1) / 0.6)) : STINK;
   const water = paint('water', { base: '#6b5a2e', rep: [30, 30] }); water.offset.set(t * 0.01, 0);
-  return <W t={t} mood={m} keys={[key(s, shot([0, 1.6, 2], 7, 0, 10)), key(to - 0.1, shot([0, 2.6, -6], 11, 0, 8)), key(pe_ - 0.1, shot([0.3, 1.7, 5.6], 3.4, 10, 6))]} glide={0.6}>
+  return <W t={t} mood={{ ...m, fogFar: 260, fogNear: 60 }} keys={[key(s, shot([0, 1.6, 2], 7, 0, 10)), key(to - 0.1, shot([0, 2.6, -6], 11, 0, 8)), key(pe_ - 0.1, shot([0.3, 1.7, 5.6], 3.4, 10, 6))]} glide={0.6}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.6, -95]} geometry={new THREE.PlaneGeometry(400, 200)} material={toon('#6b5a2e', water)} />
     <Ground kind="cobble" color="#9a8f84" at={[0, 0, 105]} size={200} />
     <Ink geo={box(60, 0.8, 0.4)} mat={toon('#8a7a6a', paint('bricks', { base: '#8a7a6a', rep: [30, 1] }))} position={[0, -0.2, 5.1]} />
@@ -190,8 +190,8 @@ export const Critic: React.FC<{ t: number }> = ({ t }) => {
 // 08 "He did it anyway. Hundreds of miles of tunnels, under the whole city."
 export const Tunnels: React.FC<{ t: number }> = ({ t }) => {
   const s = ps(8), hu = cue(8, 'hundreds'), un = cue(8, 'under');
-  return <W t={t} mood={t < un - 0.3 ? SEWER : MOODS.golden} keys={[key(s, shot([0, 1.6, 1.0], 3.6, 0, 4, 44)), key(hu - 0.1, shot([0, 1.6, -6], 3.4, 0, 2, 50)), key(un - 0.2, shot([0, -0.5, 0], 24, 0, 28, 40))]} glide={0.9}>
-    {t < un - 0.3 ? <>
+  return <W t={t} mood={SEWER} keys={[key(s, shot([0, 1.6, 1.0], 3.6, 0, 4, 44)), key(hu - 0.1, shot([0, 1.6, -6], 3.4, 0, 2, 50)), key(un - 0.2, shot([0, 1.2, -14], 5, 0, 4, 50))]} glide={0.9}>
+    <>
       <Pipe at={[0, -0.6, 8]} r={2.6} len={60} inside />
       {[-6, -18, -30].map((z) => <pointLight key={z} position={[0, 3, z]} intensity={10} distance={14} color="#ffbf6b" />)}
       {[-3, -9, -15, -21, -27].map((z, i) => <Lantern key={z} at={[i % 2 ? 1.9 : -1.9, 1.6, z]} s={0.7} />)}
@@ -200,12 +200,7 @@ export const Tunnels: React.FC<{ t: number }> = ({ t }) => {
       <Person look={W1} pose={{ expr: 'happy', walk: (t - s) * 2.2, step: 1, blink: blink(t, 6) }} at={[-0.9, -0.45, -9 + (t - s) * 0.9]} />
       <Person look={W2} pose={{ expr: 'calm', hold: 'cane', walk: (t - s) * 2.2 + 1, step: 1, blink: blink(t, 7) }} at={[0.9, -0.45, -10.5 + (t - s) * 0.9]} />
       <Person look={BAZ} pose={{ expr: 'smug', blink: blink(t, 1), hold: 'paper', armF: [70, 40] }} at={[0, -0.6, 0.2]} />
-    </> : <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} geometry={new THREE.PlaneGeometry(200, 200)} material={toon('#7a5a3a', paint('gravel', { base: '#7a5a3a', rep: [40, 40] }), { transparent: true, opacity: 0.55 })} />
-      {Array.from({ length: 22 }, (_, i) => { const a = i * 2.399, rr = 3 + (i % 8) * 1.6;
-        return <House key={i} at={[Math.cos(a) * rr, 0, Math.sin(a) * rr - 2]} w={1.6} h={1.4 + (i % 3) * 0.5} d={1.6} seed={i} wall={['#d9c19a', '#c98f6a', '#e3d6b8'][i % 3]} roof="#5a4a4a" />; })}
-      {[0, 1, 2].map((i) => <Pipe key={i} at={[-16, -2.5, 6 - i * 7]} r={0.8} len={32} rot={Math.PI / 2} inside />)}
-    </>}
+    </>
   </W>;
 };
 
