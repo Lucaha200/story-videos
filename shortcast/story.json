@@ -1,0 +1,32 @@
+{
+  "title": "He Made London's Sewers Twice As Big As Needed",
+  "voice": "am_liam",
+  "voice_b": "bm_george",
+  "pace": 1.12,
+  "parts": [
+    {"n": 1, "text": "He made every pipe in London twice as big as it needed to be."},
+    {"n": 2, "text": "You see, in eighteen fifty eight, London smelled so bad, they called it the Great Stink."},
+    {"n": 3, "text": "The river was basically one giant toilet. And people were dying of cholera."},
+    {"n": 4, "text": "So an engineer called Joseph Bazalgette had to build a brand new sewer system."},
+    {"n": 5, "text": "He took the most crowded part of the city, and the most poop one person could make."},
+    {"n": 6, "text": "He worked out the pipe size. Then he doubled it."},
+    {"n": 7, "voice": "b", "text": "Double? For poop? What a waste of money!"},
+    {"n": 8, "text": "He did it anyway. Hundreds of miles of tunnels, under the whole city."},
+    {"n": 9, "gap": 0.45, "text": "Then London exploded. Millions more people. Giant tower blocks."},
+    {"n": 10, "text": "With the normal pipes, the sewers would have overflowed in the nineteen sixties."},
+    {"n": 11, "gap": 0.4, "text": "Instead, London still flushes into his tunnels today."}
+  ],
+  "sfx": [
+    {"part": 1, "word": "twice", "type": "boom"},
+    {"part": 2, "word": "stink", "type": "scratch"},
+    {"part": 3, "word": "toilet", "type": "splash"},
+    {"part": 4, "word": "bazalgette", "type": "ding"},
+    {"part": 6, "word": "doubled", "type": "pop"},
+    {"part": 7, "word": "double", "type": "boing"},
+    {"part": 8, "word": "tunnels", "type": "whoosh"},
+    {"part": 9, "word": "exploded", "type": "boom"},
+    {"part": 10, "word": "overflowed", "type": "splash"},
+    {"part": 11, "word": "instead", "type": "sting"}
+  ],
+  "twist_part": 9
+}
